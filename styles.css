@@ -975,3 +975,11 @@ body { background: #f4f7fc; display: flex; justify-content: center; padding: 1.5
   .enfant-table td.col-contact .enfant-tel { font-size: .95rem; }
   .enfant-table td.col-contact .input-field { text-align: center; font-size: .85rem; }
 }
+
+/* ============================================================
+   RAFFINEMENTS 5 : aperçu d'import — colonne « Imp. »
+   Une ligne décochée est grisée et exclue de l'import
+   ============================================================ */
+.preview-table input.import-incl { transform: scale(1.2); cursor: pointer; }
+.preview-table tr.exclue td { opacity: .4; }
+.preview-table tr.exclue td:first-child { opacity: 1; }

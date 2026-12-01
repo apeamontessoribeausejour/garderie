@@ -1382,22 +1382,45 @@
     let html = `<div class="import-summary"><strong>${lignes.length}</strong> ligne(s) détectée(s) — <span style="color:#1f7a4a;">${nNew} nouvelle(s)</span>, <span style="color:#7a5e1c;">${nDup} doublon(s)</span>, <span style="color:#a52c2c;">${nErr} invalide(s)</span><br><span style="font-size:.8rem; color:#2c6e9c;"><i class="fas fa-info-circle"></i> Format détecté : <strong>${fmtLabel}</strong></span></div>`;
     if (nDup > 0) html += `<label class="radio-line"><input type="radio" name="dupMode" value="ignorer" checked> Ignorer les doublons (rien ne change pour eux)</label><label class="radio-line"><input type="radio" name="dupMode" value="contacts"> Mettre à jour <strong>uniquement les contacts</strong> (inscriptions conservées)</label><label class="radio-line"><input type="radio" name="dupMode" value="maj"> Mettre à jour les doublons (statut, type et contact)</label>`;
     if (nNew + nDup > 0) html += `<label class="radio-line" style="border-top:1px solid #edf2f7; margin-top:.4rem; padding-top:.5rem;"><input type="checkbox" id="optRemplacerListe"> <strong>Remplacer la liste</strong> : supprimer aussi les enfants absents du fichier <span style="font-size:.72rem; color:#7a5e1c;">(pour la liste annuelle de l'école, quand elle fait foi)</span></label>`;
+    html += `<div id="apercuExclus" style="color:#a05a00; font-size:.85rem; margin:.35rem 0 0; font-weight:600;"></div>`;
     const isC = formatDetecte === 'C';
-    html += `<table class="preview-table"><thead><tr><th>Ligne</th><th>Nom</th><th>Prénom</th>${isC ? '' : '<th>Col. 3</th><th>Col. 4</th>'}<th>Contact</th><th>Statut</th><th>Type</th><th>État</th></tr></thead><tbody>`;
+    html += `<table class="preview-table"><thead><tr><th>Imp.</th><th>Ligne</th><th>Nom</th><th>Prénom</th>${isC ? '' : '<th>Col. 3</th><th>Col. 4</th>'}<th>Contact</th><th>Statut</th><th>Type</th><th>État</th></tr></thead><tbody>`;
     lignes.forEach(l => {
       const tag = l.etat === 'new' ? '<span class="preview-tag new">Nouveau</span>' : l.etat === 'dup' ? '<span class="preview-tag dup">Doublon</span>' : `<span class="preview-tag err">Invalide</span> <span style="font-size:.72rem;color:#a52c2c;">${l.raison}</span>`;
       const cls = l.etat === 'err' ? 'invalid' : l.etat === 'dup' ? 'duplicate' : '';
       const statutLabel = l.statut === 'inscrit' ? 'Inscrit' : 'Non inscrit';
       const typeLabel = l.statut === 'non_inscrit' ? '—' : ({ matin: 'Matin', soir: 'Soir', matin_soir: 'Matin+Soir' }[l.inscription] || '—');
       const cellulesBrutes = isC ? '' : `<td style="font-size:.75rem;color:#6f8698;">${escapeHtml(l.col3Brut)}</td><td style="font-size:.75rem;color:#6f8698;">${escapeHtml(l.col4Brut) || '—'}</td>`;
-      html += `<tr class="${cls}"><td>${l.index}</td><td>${escapeHtml(l.nom)}</td><td>${escapeHtml(l.prenom)}</td>${cellulesBrutes}<td style="font-size:.78rem;">${escapeHtml(formaterTel(l.contact)) || '—'}</td><td>${statutLabel}</td><td>${typeLabel}</td><td>${tag}</td></tr>`;
+      const caseImport = l.etat === 'err' ? `<td style="text-align:center;color:#a52c2c;">—</td>` : `<td style="text-align:center;"><input type="checkbox" class="import-incl" data-index="${l.index}" checked title="Décochez pour ne pas importer cet enfant"></td>`;
+      html += `<tr class="${cls}">${caseImport}<td>${l.index}</td><td>${escapeHtml(l.nom)}</td><td>${escapeHtml(l.prenom)}</td>${cellulesBrutes}<td style="font-size:.78rem;">${escapeHtml(formaterTel(l.contact)) || '—'}</td><td>${statutLabel}</td><td>${typeLabel}</td><td>${tag}</td></tr>`;
     });
     html += `</tbody></table>`; 
     previewZone.innerHTML = html;
+    majCompteurExclus();
     if (btnConfirmerImport) { 
       btnConfirmerImport.style.display = (nNew + nDup) > 0 ? 'inline-flex' : 'none'; 
       btnConfirmerImport.disabled = (nNew + nDup) === 0; 
     }
+  }
+
+  // Colonne « Importer » de l'aperçu : une ligne décochée est exclue de l'import
+  function majCompteurExclus() {
+    if (!previewZone || !importPreview) return;
+    const cbs = Array.from(previewZone.querySelectorAll('input.import-incl'));
+    const nbExclues = cbs.filter(cb => !cb.checked).length;
+    const zone = document.getElementById('apercuExclus');
+    if (zone) zone.textContent = nbExclues > 0 ? `⚠️ ${nbExclues} ligne(s) décochée(s) : ces enfants ne seront pas importés.` : '';
+    const valides = importPreview.lignes.filter(l => l.etat !== 'err').length;
+    if (btnConfirmerImport) btnConfirmerImport.disabled = (valides - nbExclues) === 0;
+  }
+  if (previewZone) {
+    previewZone.addEventListener('change', (e) => {
+      if (e.target && e.target.classList && e.target.classList.contains('import-incl')) {
+        const tr = e.target.closest('tr');
+        if (tr) tr.classList.toggle('exclue', !e.target.checked);
+        majCompteurExclus();
+      }
+    });
   }
 
   if (btnConfirmerImport) {
@@ -1406,9 +1429,12 @@
       const modeDup = document.querySelector('input[name="dupMode"]:checked'); 
       const mode = modeDup ? modeDup.value : 'ignorer';
       const optRemplacer = document.getElementById('optRemplacerListe');
-      let ajoutes = 0, majs = 0, contactsMajs = 0, ignores = 0;
+      const exclusSet = new Set();
+      if (previewZone) previewZone.querySelectorAll('input.import-incl').forEach(cb => { if (!cb.checked) exclusSet.add(cb.getAttribute('data-index')); });
+      let ajoutes = 0, majs = 0, contactsMajs = 0, ignores = 0, exclus = 0;
       importPreview.lignes.forEach(l => {
         if (l.etat === 'err') { ignores++; return; }
+        if (exclusSet.has(String(l.index))) { exclus++; return; }
         if (l.etat === 'new') { 
           state.enfants.push({ id: genId(), nom: l.nom, prenom: l.prenom, statut: l.statut, inscription: l.statut === 'inscrit' ? (l.inscription || 'matin_soir') : '', contact: l.contact || '' }); 
           ajoutes++; 
@@ -1432,7 +1458,7 @@
       });
       let supprimes = 0;
       if (optRemplacer && optRemplacer.checked) { 
-        const presents = new Set(importPreview.lignes.filter(l => l.etat !== 'err').map(l => (l.nom + '|' + l.prenom).trim().toLowerCase())); 
+        const presents = new Set(importPreview.lignes.filter(l => l.etat !== 'err' && !exclusSet.has(String(l.index))).map(l => (l.nom + '|' + l.prenom).trim().toLowerCase())); 
         const absents = state.enfants.filter(e => !presents.has((e.nom + '|' + e.prenom).trim().toLowerCase())); 
         supprimes = absents.length;
         if (supprimes > 0) state.enfants = state.enfants.filter(e => presents.has((e.nom + '|' + e.prenom).trim().toLowerCase())); 
@@ -1447,6 +1473,7 @@
       if (majs) morceaux.push(`${majs} mis à jour`); 
       if (contactsMajs) morceaux.push(`${contactsMajs} contact(s) mis à jour`); 
       if (supprimes) morceaux.push(`${supprimes} supprimé(s) (absents du fichier)`); 
+      if (exclus) morceaux.push(`${exclus} exclu(s) (décochés)`); 
       morceaux.push(`${ignores} ignoré(s)`); 
       showConfirm(`Import terminé : ${morceaux.join(', ')}.`, { infoOnly: true, title: 'Import terminé', icon: 'check-circle' });
     });
