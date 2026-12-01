@@ -1380,7 +1380,8 @@
     const nErr = lignes.filter(l => l.etat === 'err').length;
     const fmtLabel = formatDetecte === 'C' ? 'C (fichier complet de l\'école)' : formatDetecte === 'B' ? 'B (statut + type, 4 colonnes)' : 'A (type de garderie, 3 colonnes)';
     let html = `<div class="import-summary"><strong>${lignes.length}</strong> ligne(s) détectée(s) — <span style="color:#1f7a4a;">${nNew} nouvelle(s)</span>, <span style="color:#7a5e1c;">${nDup} doublon(s)</span>, <span style="color:#a52c2c;">${nErr} invalide(s)</span><br><span style="font-size:.8rem; color:#2c6e9c;"><i class="fas fa-info-circle"></i> Format détecté : <strong>${fmtLabel}</strong></span></div>`;
-    if (nDup > 0) html += `<label class="radio-line"><input type="radio" name="dupMode" value="ignorer" checked> Ignorer les doublons</label><label class="radio-line"><input type="radio" name="dupMode" value="maj"> Mettre à jour les doublons</label>`;
+    if (nDup > 0) html += `<label class="radio-line"><input type="radio" name="dupMode" value="ignorer" checked> Ignorer les doublons (rien ne change pour eux)</label><label class="radio-line"><input type="radio" name="dupMode" value="contacts"> Mettre à jour <strong>uniquement les contacts</strong> (inscriptions conservées)</label><label class="radio-line"><input type="radio" name="dupMode" value="maj"> Mettre à jour les doublons (statut, type et contact)</label>`;
+    if (nNew + nDup > 0) html += `<label class="radio-line" style="border-top:1px solid #edf2f7; margin-top:.4rem; padding-top:.5rem;"><input type="checkbox" id="optRemplacerListe"> <strong>Remplacer la liste</strong> : supprimer aussi les enfants absents du fichier <span style="font-size:.72rem; color:#7a5e1c;">(pour la liste annuelle de l'école, quand elle fait foi)</span></label>`;
     const isC = formatDetecte === 'C';
     html += `<table class="preview-table"><thead><tr><th>Ligne</th><th>Nom</th><th>Prénom</th>${isC ? '' : '<th>Col. 3</th><th>Col. 4</th>'}<th>Contact</th><th>Statut</th><th>Type</th><th>État</th></tr></thead><tbody>`;
     lignes.forEach(l => {
@@ -1404,12 +1405,18 @@
       if (!importPreview) return;
       const modeDup = document.querySelector('input[name="dupMode"]:checked'); 
       const mode = modeDup ? modeDup.value : 'ignorer';
-      let ajoutes = 0, majs = 0, ignores = 0;
+      const optRemplacer = document.getElementById('optRemplacerListe');
+      let ajoutes = 0, majs = 0, contactsMajs = 0, ignores = 0;
       importPreview.lignes.forEach(l => {
         if (l.etat === 'err') { ignores++; return; }
         if (l.etat === 'new') { 
           state.enfants.push({ id: genId(), nom: l.nom, prenom: l.prenom, statut: l.statut, inscription: l.statut === 'inscrit' ? (l.inscription || 'matin_soir') : '', contact: l.contact || '' }); 
           ajoutes++; 
+        }
+        else if (l.etat === 'dup' && mode === 'contacts') { 
+          const k = (l.nom + '|' + l.prenom).trim().toLowerCase(); 
+          const existant = state.enfants.find(e => keyEnfant(e) === k); 
+          if (existant && l.contact) { existant.contact = l.contact; contactsMajs++; } 
         }
         else if (l.etat === 'dup' && mode === 'maj') { 
           const k = (l.nom + '|' + l.prenom).trim().toLowerCase(); 
@@ -1423,12 +1430,25 @@
         }
         else ignores++;
       });
+      let supprimes = 0;
+      if (optRemplacer && optRemplacer.checked) { 
+        const presents = new Set(importPreview.lignes.filter(l => l.etat !== 'err').map(l => (l.nom + '|' + l.prenom).trim().toLowerCase())); 
+        const absents = state.enfants.filter(e => !presents.has((e.nom + '|' + e.prenom).trim().toLowerCase())); 
+        supprimes = absents.length;
+        if (supprimes > 0) state.enfants = state.enfants.filter(e => presents.has((e.nom + '|' + e.prenom).trim().toLowerCase())); 
+      }
       save(); 
       if (modalImport) modalImport.classList.remove('visible'); 
+      selection.clear(); idsEnEdition.clear();
       renderEnfants(); 
       renderFacturation(); 
       renderTarification(); 
-      showConfirm(`Import terminé : ${ajoutes} ajouté(s), ${majs} mis à jour, ${ignores} ignoré(s).`, { infoOnly: true, title: 'Import terminé', icon: 'check-circle' });
+      const morceaux = [`${ajoutes} ajouté(s)`]; 
+      if (majs) morceaux.push(`${majs} mis à jour`); 
+      if (contactsMajs) morceaux.push(`${contactsMajs} contact(s) mis à jour`); 
+      if (supprimes) morceaux.push(`${supprimes} supprimé(s) (absents du fichier)`); 
+      morceaux.push(`${ignores} ignoré(s)`); 
+      showConfirm(`Import terminé : ${morceaux.join(', ')}.`, { infoOnly: true, title: 'Import terminé', icon: 'check-circle' });
     });
   }
 

@@ -298,8 +298,19 @@
         </li>
         <li>Enregistrez ce fichier au format <strong>CSV (séparé par des points-virgules)</strong>. Bonne nouvelle : le <strong>fichier complet fourni par l'école</strong> (Classe, téléphones, adresses…) est accepté tel quel — l'application récupère automatiquement le nom, le prénom, les créneaux « Garderie du matin / du soir » et le <strong>téléphone du responsable légal 1</strong> (colonne Contact, pour appeler les parents en un appui).</li>
         <li>Dans l'application, allez dans l'onglet <strong>« Données »</strong>, section <strong>« Gestion de la liste des élèves »</strong>, et cliquez sur <strong>« Importer la liste au format CSV »</strong>. Sélectionnez votre fichier.</li>
-        <li>Vérifiez l'aperçu, puis validez. Votre liste est créée.</li>
+        <li>Vérifiez l'aperçu, choisissez le mode de doublons, puis validez :</li>
       </ol>
+      <ul>
+        <li><strong>Doublons</strong> — trois choix :
+          <ul>
+            <li><strong>Ignorer les doublons</strong> : rien ne change pour les enfants déjà dans l'application.</li>
+            <li><strong>Mettre à jour uniquement les contacts</strong> : les téléphones sont rafraîchis, vos <strong>inscriptions corrigées sont conservées</strong> (choix conseillé quand le fichier de l'école est ancien).</li>
+            <li><strong>Mettre à jour les doublons</strong> : statut, type et contact sont remplacés par le fichier (à réserver à un fichier plus récent que vos données).</li>
+          </ul>
+        </li>
+        <li><strong>Remplacer la liste</strong> (case à cocher, liste annuelle de l'école uniquement) : les enfants <strong>absents du fichier</strong> sont supprimés — pratiques pour les enfants partis de l'école ou ceux dont le prénom a été raccourci dans le fichier (l'ancienne entrée disparaît avec la nouvelle). Vérifiez bien l'aperçu avant de valider, et gardez une sauvegarde JSON de côté.</li>
+        <li>Validez. Votre liste est créée.</li>
+      </ul>
       <p><em>Si vous reprenez l'outil d'une personne qui vous l'a transmis, vous n'avez pas besoin de cette étape. Il vous suffit d'aller dans « Données » et d'importer le fichier JSON qu'elle vous a laissé.</em></p>
 
       <h3>👶 ÉTAPE 3 : Mettre à jour la liste (RÉPÉTITIF)</h3>
@@ -474,6 +485,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!-- Script principal -->
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
