@@ -1479,29 +1479,6 @@
     });
   }
 
-  const btnExportCSV = document.getElementById('btnExportCSV'); 
-  if (btnExportCSV) {
-    btnExportCSV.addEventListener('click', () => {
-      if (state.enfants.length === 0) { 
-        showConfirm('Aucun enfant à exporter.', { infoOnly: true, title: 'Rien à exporter', icon: 'info-circle' }); 
-        return; 
-      }
-      const lignes = ['nom;prenom;statut;type;contact'];
-      state.enfants.forEach(e => { 
-        const statut = e.statut === 'inscrit' ? 'inscrit' : 'non-inscrit'; 
-        const type = e.statut === 'inscrit' ? (e.inscription || 'matin_soir') : ''; 
-        lignes.push([e.nom, e.prenom, statut, type, chiffresTel(e.contact)].map(v => `"${(v || '').replace(/"/g, '""')}"`).join(';')); 
-      });
-      const blob = new Blob([lignes.join('\r\n')], { type: 'text/csv;charset=utf-8;' }); 
-      const url = URL.createObjectURL(blob); 
-      const a = document.createElement('a'); 
-      a.href = url; 
-      a.download = 'enfants_garderie.csv'; 
-      a.click(); 
-      URL.revokeObjectURL(url);
-    });
-  }
-
   /* ============================================================
      SAUVEGARDE JSON (ONGLET 4)
      ============================================================ */
