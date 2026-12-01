@@ -956,7 +956,7 @@ body { background: #f4f7fc; display: flex; justify-content: center; padding: 1.5
 .enfant-table .enfant-tel {
   color: #2c6e9c;
   text-decoration: none;
-  text-align: left;
+  text-align: center;
 }
 .enfant-table .enfant-tel:hover { color: #1b4a6b; }
 .enfant-table .enfant-tel i { font-size: .78rem; margin-right: .4rem; }
