@@ -694,6 +694,7 @@
       <th style="text-align: center;">Nom</th>
       <th style="text-align: center;">Prénom</th>
       ${sousTabActif === 'inscrit' ? '<th style="text-align: center;">Type d\'inscription</th>' : ''}
+      <th style="text-align: center;">Contact</th>
     </tr></thead><tbody></tbody>`;
     
     const tb = table.querySelector('tbody');
@@ -703,6 +704,7 @@
       const tr = document.createElement('tr'); 
       if (selection.has(e.id)) tr.classList.add('selected'); 
       if (enEdition) tr.classList.add('editing');
+      if (sousTabActif !== 'inscrit' && !enEdition) tr.classList.add('sans-statut');
       tr.dataset.rowId = e.id;
       tr.innerHTML = `<td class="check-col"><input type="checkbox" class="check-select row-check" data-id="${e.id}" ${selection.has(e.id) ? 'checked' : ''}></td>
         <td class="col-nom">${enEdition ? `<input type="text" class="input-field" value="${escapeHtml(e.nom)}" data-id="${e.id}" data-field="nom" style="text-align: center;">` : `<span class="enfant-valeur">${escapeHtml(e.nom)}</span>`}</td>
@@ -712,6 +714,12 @@
           : `<span class="enfant-valeur">${{ matin: 'Matin uniquement', soir: 'Soir uniquement', matin_soir: 'Matin et soir' }[e.inscription] || '—'}</span>` 
         }</td>` 
         : (enEdition ? `<td class="col-statut"><select class="input-field" data-id="${e.id}" data-field="inscription" style="text-align: center;"><option value="inscrit">— Basculer en inscrit —</option></select></td>` : '')}
+        ${enEdition 
+          ? `<td class="col-contact"><input type="tel" class="input-field" value="${escapeHtml(formaterTel(e.contact))}" data-id="${e.id}" data-field="contact" style="text-align: center;"></td>` 
+          : `<td class="col-contact">${e.contact 
+            ? `<a class="enfant-valeur enfant-tel" href="tel:${chiffresTel(e.contact)}" title="Appeler le responsable légal"><i class="fas fa-phone-alt"></i> ${formaterTel(e.contact)}</a>` 
+            : `<span class="enfant-valeur enfant-sans-tel">—</span>` 
+          }</td>`}
         ${enEdition ? `<td class="col-valider"><button class="btn-icon btn-valider" data-valider="${e.id}" title="Valider et revenir en lecture seule"><i class="fas fa-check-circle"></i></button></td>` : ''}`;
       tb.appendChild(tr);
     });
@@ -729,6 +737,7 @@
           if (!enfant) return; 
           enfant[field] = el.value; 
           save(); 
+          if (field === 'contact') { enfant.contact = chiffresTel(el.value).slice(0, 10); save(); renderEnfants(); return; }
           if (field === 'nom' || field === 'prenom') { renderEnfants(); return; }
           if (field === 'inscription') { 
             if (el.value === 'non_inscrit' || el.value === 'inscrit') { 
@@ -1225,12 +1234,75 @@
     return p > c ? ';' : ','; 
   }
 
+  function decouperLigne(l, sep) { 
+    const parts = []; 
+    let current = '', inQuotes = false;
+    for (let k = 0; k < l.length; k++) { 
+      const ch = l[k]; 
+      if (ch === '"') { 
+        if (inQuotes && l[k + 1] === '"') { current += '"'; k++; } 
+        else inQuotes = !inQuotes; 
+      } else if (ch === sep && !inQuotes) { parts.push(current); current = ''; } 
+      else current += ch; 
+    }
+    parts.push(current);
+    return parts.map(p => p.trim());
+  }
+
+  // Téléphones : on conserve les chiffres et on affiche en groupes (0692 33 39 46)
+  function chiffresTel(v) { return String(v || '').replace(/\D+/g, ''); }
+  function formaterTel(v) { 
+    const d = chiffresTel(v).slice(0, 10); 
+    if (!d) return ''; 
+    let out = d.slice(0, 4); 
+    for (let i = 4; i < d.length; i += 2) out += ' ' + d.slice(i, i + 2); 
+    return out; 
+  }
+
+  function normaliserEnTete(s) { 
+    return String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' '); 
+  }
+
+  // Découpe avec le séparateur le plus cohérent pour la ligne
+  // (nbRef = nombre de colonnes de l'entête, pour les fichiers mixtes)
+  function decouperAuto(l, nbRef) { 
+    const a = decouperLigne(l, ';'); 
+    const b = decouperLigne(l, ','); 
+    if (nbRef) return Math.abs(a.length - nbRef) <= Math.abs(b.length - nbRef) ? a : b; 
+    return a.length >= b.length ? a : b; 
+  }
+
+  // Format C : fichier complet de l'école (entête détectée)
+  function detecterColonnesEcole(ligne) { 
+    const entetes = decouperAuto(ligne).map(normaliserEnTete);
+    if (entetes.length < 5) return null; 
+    const idx = (test) => entetes.findIndex(test);
+    const iMatin = idx(h => h.startsWith('garderie du matin'));
+    const iSoir = idx(h => h.startsWith('garderie du soir'));
+    const estFichierEcole = entetes.some(h => h.includes('classe')) || entetes.some(h => h.includes('responsable')) || iMatin !== -1;
+    if (!estFichierEcole) return null; 
+    return {
+      nbRef: entetes.length,
+      nom: idx(h => h === 'nom'),
+      prenom: idx(h => h === 'prenom' && !h.includes('responsable')),
+      matin: iMatin,
+      soir: iSoir,
+      tel1: idx(h => h.includes('telephone'))
+    };
+  }
+
   function preparerApercu(texte) {
     texte = texte.replace(/^\uFEFF/, '');
     const lignes = texte.split(/\r?\n/);
     const lignesValides = lignes.map((l, i) => ({ l, i })).filter(({ l }) => l.trim() !== '' && !l.trim().startsWith('#'));
     if (lignesValides.length === 0) throw new Error('Fichier vide.');
-    const sep = detecterSeparateur(lignesValides[0].l);
+    let sep = detecterSeparateur(lignesValides[0].l);
+    if (lignesValides.length > 1) { 
+      // Certains fichiers mélangent entête et données : on tranche avec la 1re ligne d'élèves
+      const alt = sep === ';' ? ',' : ';'; 
+      const nb = (l, s) => decouperLigne(l, s).length; 
+      if (nb(lignesValides[0].l, alt) > nb(lignesValides[0].l, sep) || nb(lignesValides[1].l, alt) > nb(lignesValides[1].l, sep)) sep = alt; 
+    }
     let start = 0; 
     const firstLow = lignesValides[0].l.toLowerCase();
     if (firstLow.includes('nom') || firstLow.includes('prenom') || firstLow.includes('prénom') || firstLow.includes('statut') || firstLow.includes('type')) start = 1;
@@ -1238,27 +1310,38 @@
     state.enfants.forEach(e => existants.set(keyEnfant(e), e));
     const traitees = []; let colonnesDetectees = 0; let formatDetecte = null;
 
+    const carteCols = detecterColonnesEcole(lignesValides[0].l);
+    if (carteCols) start = 1; // entête du fichier école consommée
+    const verite = (v) => { const t = String(v || '').trim(); return t !== '' && !/^(non|0|false)\b/i.test(t); };
+
     for (let idx = start; idx < lignesValides.length; idx++) {
       const { l, i } = lignesValides[idx];
-      const parts = []; 
-      let current = '', inQuotes = false;
-      for (let k = 0; k < l.length; k++) { 
-        const ch = l[k]; 
-        if (ch === '"') { 
-          if (inQuotes && l[k + 1] === '"') { current += '"'; k++; } 
-          else inQuotes = !inQuotes; 
-        } else if (ch === sep && !inQuotes) { parts.push(current); current = ''; } 
-        else current += ch; 
-      }
-      parts.push(current);
-      const cells = parts.map(p => p.trim());
-      if (cells.length < 2) continue;
-      if (cells.length > colonnesDetectees) colonnesDetectees = cells.length;
-      const nom = cells[0] || ''; 
-      const prenom = cells[1] || ''; 
-      const col3 = cells[2] || ''; 
-      const col4 = cells[3] || '';
-      let statut = null, inscription = '', raison = '';
+      let statut = null, inscription = '', raison = '', contact = '', col3 = '', col4 = '', nom = '', prenom = '';
+
+      if (carteCols) {
+        // FORMAT C : fichier complet de l'école
+        formatDetecte = 'C';
+        const cells = decouperAuto(l, carteCols.nbRef);
+        if (cells.length < 2) continue;
+        if (cells.length > colonnesDetectees) colonnesDetectees = cells.length;
+        nom = (carteCols.nom >= 0 ? cells[carteCols.nom] : '') || '';
+        prenom = (carteCols.prenom >= 0 ? cells[carteCols.prenom] : '') || '';
+        contact = carteCols.tel1 >= 0 ? chiffresTel(cells[carteCols.tel1]).slice(0, 10) : '';
+        const matinOk = carteCols.matin >= 0 ? verite(cells[carteCols.matin]) : false;
+        const soirOk = carteCols.soir >= 0 ? verite(cells[carteCols.soir]) : false;
+        if (matinOk && soirOk) inscription = 'matin_soir';
+        else if (matinOk) inscription = 'matin';
+        else if (soirOk) inscription = 'soir';
+        statut = (matinOk || soirOk) ? 'inscrit' : 'non_inscrit';
+      } else {
+        const cells = decouperLigne(l, sep);
+        if (cells.length < 2) continue;
+        if (cells.length > colonnesDetectees) colonnesDetectees = cells.length;
+        nom = cells[0] || ''; 
+        prenom = cells[1] || ''; 
+        col3 = cells[2] || ''; 
+        col4 = cells[3] || '';
+        contact = chiffresTel(cells[4] || '').slice(0, 10); // colonne facultative Contact
       if (estStatutExplicite(col3)) {
         formatDetecte = formatDetecte || 'B';
         statut = normaliserStatutExplicite(col3);
@@ -1275,6 +1358,7 @@
         else if (t.type === 'non_inscrit') { statut = 'non_inscrit'; inscription = ''; }
         else if (t.type) { statut = 'inscrit'; inscription = t.type; }
       }
+      }
       let etat = 'new';
       if (!nom || !prenom) { etat = 'err'; raison = 'Nom ou prénom manquant'; }
       else if (raison) { etat = 'err'; }
@@ -1282,7 +1366,7 @@
         const k = (nom + '|' + prenom).trim().toLowerCase(); 
         if (existants.has(k)) { etat = 'dup'; raison = 'Déjà existant'; } 
       }
-      traitees.push({ index: i + 1, nom, prenom, statut: statut || 'inscrit', inscription: inscription || '', col3Brut: col3, col4Brut: col4, etat, raison });
+      traitees.push({ index: i + 1, nom, prenom, statut: statut || 'inscrit', inscription: inscription || '', contact: contact || '', col3Brut: col3, col4Brut: col4, etat, raison });
     }
     importPreview = { lignes: traitees, colonnesDetectees, formatDetecte: formatDetecte || 'A' };
     afficherApercu();
@@ -1294,16 +1378,18 @@
     const nNew = lignes.filter(l => l.etat === 'new').length; 
     const nDup = lignes.filter(l => l.etat === 'dup').length; 
     const nErr = lignes.filter(l => l.etat === 'err').length;
-    const fmtLabel = formatDetecte === 'B' ? 'B (statut + type, 4 colonnes)' : 'A (type de garderie, 3 colonnes)';
+    const fmtLabel = formatDetecte === 'C' ? 'C (fichier complet de l\'école)' : formatDetecte === 'B' ? 'B (statut + type, 4 colonnes)' : 'A (type de garderie, 3 colonnes)';
     let html = `<div class="import-summary"><strong>${lignes.length}</strong> ligne(s) détectée(s) — <span style="color:#1f7a4a;">${nNew} nouvelle(s)</span>, <span style="color:#7a5e1c;">${nDup} doublon(s)</span>, <span style="color:#a52c2c;">${nErr} invalide(s)</span><br><span style="font-size:.8rem; color:#2c6e9c;"><i class="fas fa-info-circle"></i> Format détecté : <strong>${fmtLabel}</strong></span></div>`;
     if (nDup > 0) html += `<label class="radio-line"><input type="radio" name="dupMode" value="ignorer" checked> Ignorer les doublons</label><label class="radio-line"><input type="radio" name="dupMode" value="maj"> Mettre à jour les doublons</label>`;
-    html += `<table class="preview-table"><thead><tr><th>Ligne</th><th>Nom</th><th>Prénom</th><th>Col. 3</th><th>Col. 4</th><th>Statut</th><th>Type</th><th>État</th></tr></thead><tbody>`;
+    const isC = formatDetecte === 'C';
+    html += `<table class="preview-table"><thead><tr><th>Ligne</th><th>Nom</th><th>Prénom</th>${isC ? '' : '<th>Col. 3</th><th>Col. 4</th>'}<th>Contact</th><th>Statut</th><th>Type</th><th>État</th></tr></thead><tbody>`;
     lignes.forEach(l => {
       const tag = l.etat === 'new' ? '<span class="preview-tag new">Nouveau</span>' : l.etat === 'dup' ? '<span class="preview-tag dup">Doublon</span>' : `<span class="preview-tag err">Invalide</span> <span style="font-size:.72rem;color:#a52c2c;">${l.raison}</span>`;
       const cls = l.etat === 'err' ? 'invalid' : l.etat === 'dup' ? 'duplicate' : '';
       const statutLabel = l.statut === 'inscrit' ? 'Inscrit' : 'Non inscrit';
       const typeLabel = l.statut === 'non_inscrit' ? '—' : ({ matin: 'Matin', soir: 'Soir', matin_soir: 'Matin+Soir' }[l.inscription] || '—');
-      html += `<tr class="${cls}"><td>${l.index}</td><td>${escapeHtml(l.nom)}</td><td>${escapeHtml(l.prenom)}</td><td style="font-size:.75rem;color:#6f8698;">${escapeHtml(l.col3Brut)}</td><td style="font-size:.75rem;color:#6f8698;">${escapeHtml(l.col4Brut) || '—'}</td><td>${statutLabel}</td><td>${typeLabel}</td><td>${tag}</td></tr>`;
+      const cellulesBrutes = isC ? '' : `<td style="font-size:.75rem;color:#6f8698;">${escapeHtml(l.col3Brut)}</td><td style="font-size:.75rem;color:#6f8698;">${escapeHtml(l.col4Brut) || '—'}</td>`;
+      html += `<tr class="${cls}"><td>${l.index}</td><td>${escapeHtml(l.nom)}</td><td>${escapeHtml(l.prenom)}</td>${cellulesBrutes}<td style="font-size:.78rem;">${escapeHtml(formaterTel(l.contact)) || '—'}</td><td>${statutLabel}</td><td>${typeLabel}</td><td>${tag}</td></tr>`;
     });
     html += `</tbody></table>`; 
     previewZone.innerHTML = html;
@@ -1322,7 +1408,7 @@
       importPreview.lignes.forEach(l => {
         if (l.etat === 'err') { ignores++; return; }
         if (l.etat === 'new') { 
-          state.enfants.push({ id: genId(), nom: l.nom, prenom: l.prenom, statut: l.statut, inscription: l.statut === 'inscrit' ? (l.inscription || 'matin_soir') : '' }); 
+          state.enfants.push({ id: genId(), nom: l.nom, prenom: l.prenom, statut: l.statut, inscription: l.statut === 'inscrit' ? (l.inscription || 'matin_soir') : '', contact: l.contact || '' }); 
           ajoutes++; 
         }
         else if (l.etat === 'dup' && mode === 'maj') { 
@@ -1331,6 +1417,7 @@
           if (existant) { 
             existant.statut = l.statut; 
             existant.inscription = l.statut === 'inscrit' ? (l.inscription || 'matin_soir') : ''; 
+            if (l.contact) existant.contact = l.contact; 
             majs++; 
           } 
         }
@@ -1352,11 +1439,11 @@
         showConfirm('Aucun enfant à exporter.', { infoOnly: true, title: 'Rien à exporter', icon: 'info-circle' }); 
         return; 
       }
-      const lignes = ['nom;prenom;statut;type'];
+      const lignes = ['nom;prenom;statut;type;contact'];
       state.enfants.forEach(e => { 
         const statut = e.statut === 'inscrit' ? 'inscrit' : 'non-inscrit'; 
         const type = e.statut === 'inscrit' ? (e.inscription || 'matin_soir') : ''; 
-        lignes.push([e.nom, e.prenom, statut, type].map(v => `"${(v || '').replace(/"/g, '""')}"`).join(';')); 
+        lignes.push([e.nom, e.prenom, statut, type, chiffresTel(e.contact)].map(v => `"${(v || '').replace(/"/g, '""')}"`).join(';')); 
       });
       const blob = new Blob([lignes.join('\r\n')], { type: 'text/csv;charset=utf-8;' }); 
       const url = URL.createObjectURL(blob); 
