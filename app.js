@@ -1492,20 +1492,24 @@
   /* ============================================================
      SAUVEGARDE JSON (ONGLET 4)
      ============================================================ */
+  function construireSauvegarde() {
+    return { 
+      app: 'garderie-occasionnelle', 
+      version: 5, 
+      exportDate: new Date().toISOString(), 
+      data: { 
+        params: state.params, 
+        tarification: state.tarification, 
+        enfants: state.enfants, 
+        facturation: state.facturation, 
+        anneeReference: state.anneeReference,
+        moisTraites: moisTraites
+      } 
+    };
+  }
+
   function exporterJSON() {
-        const payload = { 
-              app: 'garderie-occasionnelle', 
-              version: 5, 
-              exportDate: new Date().toISOString(), 
-              data: { 
-                params: state.params, 
-                tarification: state.tarification, 
-                enfants: state.enfants, 
-                facturation: state.facturation, 
-                anneeReference: state.anneeReference,
-                moisTraites: moisTraites // <-- C'est la ligne à ajouter
-              } 
-            };
+        const payload = construireSauvegarde();
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }); 
     const url = URL.createObjectURL(blob); 
     const a = document.createElement('a'); 
@@ -1549,7 +1553,9 @@
     const ok = await showConfirm(message, { title: 'Restaurer cette sauvegarde ?', icon: 'exclamation-triangle', okLabel: 'Restaurer et remplacer' }); 
     if (!ok) return;
     const lastExportBackup = state.lastExport;
-    state.params = d.params || state.params; 
+    // La configuration Drive (adresse, clé) est propre à l'appareil : on la préserve lors d'une restauration
+    const driveConf = { driveUrl: state.params.driveUrl, driveCle: state.params.driveCle, driveDernierEnvoi: state.params.driveDernierEnvoi };
+    state.params = Object.assign({}, state.params, d.params || {}, driveConf); 
     state.tarification = d.tarification || state.tarification; 
     state.enfants = d.enfants; 
     state.facturation = d.facturation; 
@@ -1611,6 +1617,73 @@
       inputJSON.value = ''; 
     }); 
   }
+
+  /* ============================================================
+     SAUVEGARDE DRIVE (GOOGLE SHEETS VIA APPS SCRIPT)
+     ============================================================ */
+  const driveUrlInput = document.getElementById('driveUrl');
+  const driveCleInput = document.getElementById('driveCle');
+  const driveEtat = document.getElementById('driveEtat');
+
+  function majDriveEtat() {
+    if (!driveEtat) return;
+    if (state.params.driveDernierEnvoi) {
+      const dte = new Date(state.params.driveDernierEnvoi).toLocaleString('fr-FR');
+      driveEtat.textContent = `Dernier envoi vers le Drive : ${dte} — ${state.enfants.length} enfant(s).`;
+    } else {
+      driveEtat.textContent = '';
+    }
+  }
+  if (driveUrlInput) {
+    driveUrlInput.value = state.params.driveUrl || '';
+    driveUrlInput.addEventListener('input', () => { state.params.driveUrl = driveUrlInput.value.trim(); save(); });
+  }
+  if (driveCleInput) {
+    driveCleInput.value = state.params.driveCle || '';
+    driveCleInput.addEventListener('input', () => { state.params.driveCle = driveCleInput.value.trim(); save(); });
+  }
+
+  async function driveAppeler(action, extra) {
+    const url = state.params.driveUrl, cle = state.params.driveCle;
+    if (!url || !cle) { 
+      showConfirm('Configurez d\'abord l\'adresse du script et la cl\u00e9 secr\u00e8te (champs ci-dessus).', { infoOnly: true, title: 'Drive non configur\u00e9', icon: 'info-circle' }); 
+      return null; 
+    }
+    const reponse = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ cle: cle, action: action }, extra || {})) });
+    const texte = await reponse.text();
+    let res; 
+    try { res = JSON.parse(texte); } 
+    catch (e) { throw new Error('R\u00e9ponse illisible du script : ' + String(texte).slice(0, 120)); }
+    return res;
+  }
+
+  const btnDriveEnvoyer = document.getElementById('btnDriveEnvoyer');
+  if (btnDriveEnvoyer) btnDriveEnvoyer.addEventListener('click', async () => {
+    try {
+      const res = await driveAppeler('sauver', { json: JSON.stringify(construireSauvegarde()), nbEnfants: state.enfants.length });
+      if (!res) return;
+      if (!res.ok) { showConfirm('Le Drive a refus\u00e9 la sauvegarde : ' + (res.erreur || 'raison inconnue'), { infoOnly: true, title: '\u00c9chec de l\'envoi', icon: 'times-circle' }); return; }
+      state.params.driveDernierEnvoi = new Date().toISOString(); 
+      save(); majDriveEtat();
+      showConfirm(`Sauvegarde envoy\u00e9e vers le Drive (${state.enfants.length} enfant(s)).`, { infoOnly: true, title: 'Sauvegarde r\u00e9ussie', icon: 'check-circle' });
+    } catch (err) {
+      showConfirm('Impossible de joindre le Drive.\n\nD\u00e9tail : ' + err.message, { infoOnly: true, title: 'Erreur r\u00e9seau', icon: 'times-circle' });
+    }
+  });
+
+  const btnDriveCharger = document.getElementById('btnDriveCharger');
+  if (btnDriveCharger) btnDriveCharger.addEventListener('click', async () => {
+    try {
+      const res = await driveAppeler('lire');
+      if (!res) return;
+      if (!res.ok) { showConfirm('Le Drive a refus\u00e9 la lecture : ' + (res.erreur || 'raison inconnue'), { infoOnly: true, title: '\u00c9chec', icon: 'times-circle' }); return; }
+      if (!res.json) { showConfirm('Le Drive ne contient aucune sauvegarde. Envoyez d\'abord la liste avec \u00ab Envoyer vers le Drive \u00bb.', { infoOnly: true, title: 'Drive vide', icon: 'info-circle' }); return; }
+      restaurerJSON(res.json);
+    } catch (err) {
+      showConfirm('Impossible de joindre le Drive.\n\nD\u00e9tail : ' + err.message, { infoOnly: true, title: 'Erreur r\u00e9seau', icon: 'times-circle' });
+    }
+  });
+  majDriveEtat();
 
   /* ============================================================
      NAVIGATION DES ONGLETS PRINCIPAUX

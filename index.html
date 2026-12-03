@@ -226,8 +226,22 @@
       </div>
 
       <div class="donnees-section">
+        <h3 class="donnees-titre"><i class="fas fa-cloud"></i> Sauvegarde Drive (Google Sheets)</h3>
+        <p class="donnees-hint">Un clic envoie la sauvegarde complète dans le Google Sheet de l'association (historique daté conservé). Configuration une seule fois : collez l'<strong>adresse du script</strong> et la <strong>clé secrète</strong> données par l'administrateur (voir le guide <em>PAS_A_PAS_DRIVE.md</em> du projet).</p>
+        <div class="donnees-boutons">
+          <button class="btn btn-primary" id="btnDriveEnvoyer"><i class="fas fa-cloud-upload-alt"></i> Envoyer vers le Drive</button>
+          <button class="btn btn-light" id="btnDriveCharger"><i class="fas fa-cloud-download-alt"></i> Charger depuis le Drive</button>
+        </div>
+        <div class="drive-config">
+          <input type="url" id="driveUrl" class="input-field" placeholder="Adresse du script (URL se terminant par /exec)">
+          <input type="text" id="driveCle" class="input-field" placeholder="Clé secrète">
+        </div>
+        <p id="driveEtat" style="font-size:.8rem; color:#2d4a60; margin-top:.45rem;"></p>
+      </div>
+
+      <div class="donnees-section">
         <h3 class="donnees-titre"><i class="fas fa-shield-alt"></i> Sauvegardes de l'application</h3>
-        <p class="donnees-hint">Une fois par mois : exportez le JSON et déposez-le sur le Drive de l'association.</p>
+        <p class="donnees-hint">Fichier de secours : exportez le JSON et déposez-le sur le Drive de l'association. (Le bouton « Envoyer vers le Drive » ci-dessus fait la même chose automatiquement.)</p>
         <div class="donnees-boutons">
           <button class="btn btn-primary" id="btnExportJSON"><i class="fas fa-file-export"></i> Exporter la sauvegarde (JSON)</button>
           <button class="btn btn-light" id="btnImportJSON"><i class="fas fa-file-import"></i> Importer une sauvegarde (JSON)</button>
@@ -251,7 +265,7 @@
           <li><strong>Mettre à jour</strong> la liste au fil de l'année (arrivées, départs, changements).</li>
           <li><strong>Imprimer</strong> les fiches de présence (toutes les 2 semaines, c'est une bonne pratique).</li>
           <li><strong>Saisir le pointage</strong> en lisant les fiches (rechercher les garderies occasionnelles et les retards).</li>
-          <li><strong>Exporter</strong> la sauvegarde JSON vers le Drive (une fois par mois, obligatoire).</li>
+          <li><strong>Sauvegarder</strong> vers le Drive (un clic sur « Envoyer vers le Drive », ou l'export JSON en secours).</li>
           <li><strong>Transmettre</strong> le récapitulatif au trésorier (Ctrl+P / ⌘+P).</li>
         </ol>
         <p><em>Les étapes 3 à 7 sont répétitives. Les étapes 1 et 2 ne se font qu'une seule fois.</em></p>
@@ -365,10 +379,8 @@
 
       <h3>💾 ÉTAPE 7 : La sauvegarde mensuelle (RÉPÉTITIF - OBLIGATOIRE)</h3>
       <p>Les données sont stockées dans votre navigateur. Si vous videz votre cache ou changez d'ordinateur, <strong>vous perdez tout</strong>.</p>
-      <p><strong>Une fois par mois, vous devez faire une sauvegarde vers le Drive.</strong></p>
-      <ol>
-        <li>Dans l'application, allez dans l'onglet <strong>« Données »</strong>.</li>
-        <li>Cliquez sur <strong>« Exporter la sauvegarde (JSON) »</strong>.</li>
+      <p><strong>Le plus simple : un clic, c'est sauvegardé.</strong> Si l'administrateur a configuré le pont vers Google Sheets, l'onglet <strong>« Données »</strong> propose un bouton <strong>« Envoyer vers le Drive »</strong> : il envoie toute la sauvegarde dans le Google Sheet de l'association (une ligne datée par sauvegarde, l'historique est conservé). Le bouton <strong>« Charger depuis le Drive »</strong> fait l'inverse : il restaure la dernière sauvegarde (utile si vous changez d'ordinateur ou perdez vos données).</p>
+      <div class="doc-note"><strong>Méthode de secours (sans Drive) :</strong> « Exporter la sauvegarde (JSON) » télécharge un fichier <code>sauvegarde-garderie-AAAA-MM-JJ-HHhMM.json</code> que vous déposez manuellement sur le Drive de l'association. Pour restaurer : « Importer une sauvegarde (JSON) ».</div></li>
         <li>Un fichier <code>sauvegarde-garderie-AAAA-MM-JJ-HHhMM.json</code> se télécharge.</li>
         <li>Déplacez ce fichier sur le <strong>Google Drive de l'association</strong> (dans le dossier prévu à cet effet).</li>
       </ol>
@@ -485,6 +497,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!-- Script principal -->
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

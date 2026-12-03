@@ -1,0 +1,65 @@
+/**
+ * ============================================================
+ *  PONT DE SAUVEGARDE — Application Garderie APEAMR
+ * ============================================================
+ *  Ce script vit sur les serveurs de Google (rien à installer
+ *  sur un ordinateur). Il reçoit les sauvegardes de
+ *  l'application et les range dans un Google Sheet :
+ *  une ligne = une sauvegarde datée (historique conservé).
+ *
+ *  Installation : voir PAS_A_PAS_DRIVE.md à la racine du projet.
+ * ============================================================
+ */
+
+// ⚠️ CLÉ SECRÈTE : changez-la UNE FOIS (au moins 20 caractères),
+// puis reportez exactement la même dans l'application (onglet Données).
+const CLE = 'APEAMR-GARDERIE-2025-CHANGEZ-MOI';
+
+const NOM_ONGLET = 'Sauvegardes';
+const MAX_LIGNES = 200; // nombre de sauvegardes conservées dans l'historique
+
+// Test dans le navigateur : ouvrir l'URL .../exec doit répondre OK
+function doGet() {
+  return repondre({ ok: true, script: 'garderie-apeamr', version: 1 });
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents);
+    if (body.cle !== CLE) return repondre({ ok: false, erreur: 'Clé invalide' });
+
+    // Évite que deux envois simultanés s'écrasent
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      let f = ss.getSheetByName(NOM_ONGLET);
+      if (!f) f = ss.insertSheet(NOM_ONGLET);
+      if (f.getLastRow() === 0) f.appendRow(['Date', 'Nb enfants', 'Sauvegarde (JSON)']);
+
+      if (body.action === 'sauver') {
+        f.appendRow([new Date(), body.nbEnfants || 0, body.json || '']);
+        const surplus = f.getLastRow() - 1 - MAX_LIGNES;
+        if (surplus > 0) f.deleteRows(2, surplus);
+        return repondre({ ok: true });
+      }
+
+      if (body.action === 'lire') {
+        const n = f.getLastRow();
+        if (n < 2) return repondre({ ok: true, json: '' }); // aucune sauvegarde encore
+        const ligne = f.getRange(n, 1, 1, 3).getValues()[0];
+        return repondre({ ok: true, json: String(ligne[2] || ''), date: ligne[0] ? new Date(ligne[0]).toISOString() : '' });
+      }
+
+      return repondre({ ok: false, erreur: 'Action inconnue' });
+    } finally {
+      lock.releaseLock();
+    }
+  } catch (err) {
+    return repondre({ ok: false, erreur: String(err) });
+  }
+}
+
+function repondre(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}

@@ -983,3 +983,9 @@ body { background: #f4f7fc; display: flex; justify-content: center; padding: 1.5
 .preview-table input.import-incl { transform: scale(1.2); cursor: pointer; }
 .preview-table tr.exclue td { opacity: .4; }
 .preview-table tr.exclue td:first-child { opacity: 1; }
+
+/* ============================================================
+   SAUVEGARDE DRIVE (GOOGLE SHEETS) — configuration dans Données
+   ============================================================ */
+.drive-config { display: flex; flex-direction: column; gap: .5rem; margin-top: .65rem; }
+.drive-config .input-field { font-size: .85rem; width: 100%; }
