@@ -24,7 +24,19 @@ const MAX_LIGNES = 200; // nombre de sauvegardes conservées dans l'historique
 const SPREADSHEET_ID = '';
 
 function getTableur() {
-  if (SPREADSHEET_ID) return SpreadsheetApp.openById(SPREADSHEET_ID);
+  if (SPREADSHEET_ID) {
+    let id = String(SPREADSHEET_ID).trim();
+    // Tolère qu'on ait collé l'URL complète du Sheet au lieu de l'ID seul
+    if (id.indexOf('/d/') !== -1) {
+      const m = id.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m) id = m[1];
+    } else if (id.indexOf('/') !== -1 || id.indexOf('#') !== -1) {
+      // ID collé avec une fin d'URL du type "...Uo/edit?gid=0#gid=0"
+      const m = id.match(/^([a-zA-Z0-9_-]+)/);
+      if (m) id = m[1];
+    }
+    return SpreadsheetApp.openById(id);
+  }
   return SpreadsheetApp.getActiveSpreadsheet(); // variante A : script lié au Sheet
 }
 
