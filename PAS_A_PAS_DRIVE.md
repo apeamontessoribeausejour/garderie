@@ -25,14 +25,35 @@ Ce guide est pour **l'administrateur** (celle/celui qui possède le compte Googl
 
 ## ÉTAPE B — Installer le script
 
+### 🅰️ Variante A (normale) : depuis le Sheet
+
 1. Dans le Sheet, menu **Extensions → Apps Script**.
-2. Effacez le contenu de l'éditeur, puis copiez-collez **tout le contenu du fichier `apps-script/Code.gs`** de ce projet.
-3. **Modifiez la clé secrète** en haut du script :
+2. Effacez le contenu de l'éditeur, puis copiez-collez **tout le contenu du fichier `apps-script/Code.gs`** de ce projet (laissez `SPREADSHEET_ID = ''` vide).
+3. Passez directement au point 4 ci-dessous (⚠️ clé secrète).
+
+### 🅱️ Variante B (secours) : si « Extensions → Apps Script » affiche
+### « Impossible d'ouvrir le fichier pour le moment »
+
+Ce message peut venir d'un pop-up bloqué, d'un mauvais compte Google actif, ou d'un compte d'éducation (Workspace) où Apps Script est restreint. La variante B contourne tout cela :
+
+1. Vérifiez d'abord : pop-ups autorisés, et **le bon compte** (avatar en haut à droite = compte de l'association).
+2. Ouvrez [script.google.com](https://script.google.com) **directement** (avec le compte Gmail de l'association, ou un compte Gmail personnel si le compte éducation bloque).
+3. Cliquez **« + Nouveau projet »**.
+4. Copiez-collez **tout le contenu du fichier `apps-script/Code.gs`**.
+5. **Récupérez l'ID du Sheet** : ouvrez le Google Sheet créé à l'étape A ; dans sa barre d'adresse, copiez la longue suite de lettres/chiffres entre `/d/` et `/edit` (ex. `1AbC3fGhIjK...xyz`).
+6. Collez-la dans le script, ligne `const SPREADSHEET_ID = '';` → entre les guillemets.
+7. Nommez le projet « Pont Garderie ».
+
+### Dans les deux variantes, ensuite :
+
+1. **Modifiez la clé secrète** en haut du script :
    ```
    const CLE = 'APEAMR-GARDERIE-2025-CHANGEZ-MOI';
    ```
    Mettez une longue phrase secrète de votre choix (au moins 20 caractères). Notez-la : elle sera aussi à coller dans l'application.
-4. Cliquez sur l'icône 💾 (Enregistrer), nommez le projet « Pont Garderie ».
+2. Cliquez sur l'icône 💾 (Enregistrer).
+
+> ⚠️ En variante B, le script n'est pas lié au Sheet : c'est **l'ID collé au point 6** qui fait le lien. Si vous collez un ID erroné, l'envoi échouera avec un message d'erreur — vérifiez la copie.
 
 ## ÉTAPE C — Publier (déployer)
 

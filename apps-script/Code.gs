@@ -18,6 +18,16 @@ const CLE = 'APEAMR-GARDERIE-2025-CHANGEZ-MOI';
 const NOM_ONGLET = 'Sauvegardes';
 const MAX_LIGNES = 200; // nombre de sauvegardes conservées dans l'historique
 
+// VARIANTE B (script autonome créé depuis script.google.com) :
+// collez ici l'ID du Google Sheet (la longue suite de lettres/chiffres
+// dans l'URL du Sheet, entre /d/ et /edit). Laissez vide en variante A.
+const SPREADSHEET_ID = '';
+
+function getTableur() {
+  if (SPREADSHEET_ID) return SpreadsheetApp.openById(SPREADSHEET_ID);
+  return SpreadsheetApp.getActiveSpreadsheet(); // variante A : script lié au Sheet
+}
+
 // Test dans le navigateur : ouvrir l'URL .../exec doit répondre OK
 function doGet() {
   return repondre({ ok: true, script: 'garderie-apeamr', version: 1 });
@@ -32,7 +42,7 @@ function doPost(e) {
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
-      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      const ss = getTableur();
       let f = ss.getSheetByName(NOM_ONGLET);
       if (!f) f = ss.insertSheet(NOM_ONGLET);
       if (f.getLastRow() === 0) f.appendRow(['Date', 'Nb enfants', 'Sauvegarde (JSON)']);
