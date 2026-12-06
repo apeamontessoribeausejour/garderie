@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Logiciel de garderie</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <div class="app-container no-print">
@@ -227,16 +227,20 @@
 
       <div class="donnees-section">
         <h3 class="donnees-titre"><i class="fas fa-cloud"></i> Sauvegarde Drive (Google Sheets)</h3>
-        <p class="donnees-hint">Un clic envoie la sauvegarde complète dans le Google Sheet de l'association (historique daté conservé). Configuration une seule fois : collez l'<strong>adresse du script</strong> et la <strong>clé secrète</strong> données par l'administrateur (voir le guide <em>PAS_A_PAS_DRIVE.md</em> du projet).</p>
+        <p class="donnees-hint">Un clic envoie la sauvegarde complète dans le Google Sheet de l'association (historique daté conservé). Configuration déjà faite ? Vous n'avez plus qu'à cliquer — l'adresse et la clé sont mémorisées.</p>
         <div class="donnees-boutons">
           <button class="btn btn-primary" id="btnDriveEnvoyer"><i class="fas fa-cloud-upload-alt"></i> Envoyer vers le Drive</button>
           <button class="btn btn-light" id="btnDriveCharger"><i class="fas fa-cloud-download-alt"></i> Charger depuis le Drive</button>
         </div>
-        <div class="drive-config">
-          <input type="url" id="driveUrl" class="input-field" placeholder="Adresse du script (URL se terminant par /exec)">
-          <input type="text" id="driveCle" class="input-field" placeholder="Clé secrète">
-        </div>
         <p id="driveEtat" style="font-size:.8rem; color:#2d4a60; margin-top:.45rem;"></p>
+        <details class="drive-avance">
+          <summary><i class="fas fa-sliders-h"></i> Paramètres avancés — adresse du script et clé secrète (à remplir une seule fois)</summary>
+          <div class="drive-config">
+            <input type="url" id="driveUrl" class="input-field" placeholder="Adresse du script (URL se terminant par /exec)">
+            <input type="text" id="driveCle" class="input-field" placeholder="Clé secrète">
+            <p class="donnees-hint" style="margin:0;">Configuration administrateur : voir le guide <em>PAS_A_PAS_DRIVE.md</em> du projet. Ces valeurs sont mémorisées sur cet appareil — ne les partagez que par un canal privé (SMS, mail).</p>
+          </div>
+        </details>
       </div>
 
       <div class="donnees-section">

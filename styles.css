@@ -989,3 +989,17 @@ body { background: #f4f7fc; display: flex; justify-content: center; padding: 1.5
    ============================================================ */
 .drive-config { display: flex; flex-direction: column; gap: .5rem; margin-top: .65rem; }
 .drive-config .input-field { font-size: .85rem; width: 100%; }
+
+/* ============================================================
+   PARAMÈTRES AVANCÉS (Drive) — section dépliable
+   ============================================================ */
+details.drive-avance { margin-top: .65rem; border: 1px solid #dbe2e8; border-radius: 10px; background: #f9fbfd; }
+details.drive-avance summary {
+  cursor: pointer; padding: .55rem .8rem; font-size: .84rem; font-weight: 600;
+  color: #2c6e9c; list-style: none; user-select: none;
+}
+details.drive-avance summary::-webkit-details-marker { display: none; }
+details.drive-avance summary::before { content: '▸ '; }
+details.drive-avance[open] summary::before { content: '▾ '; }
+details.drive-avance summary:hover { color: #1b4a6b; }
+details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-top: 0; }
