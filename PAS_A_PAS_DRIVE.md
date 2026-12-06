@@ -88,9 +88,21 @@ Partagez-leur simplement **l'adresse du script** et **la clé secrète** (par un
 | Symptôme | Cause probable | Solution |
 |---|---|---|
 | « Clé invalide » | La clé du script ≠ clé de l'app | Vérifiez qu'elles sont identiques (resp. étapes B-3 et D-2) |
+| « Clé invalide » malgré une clé exacte | Plusieurs **projets** de script existent (un doublon créé un jour) — ou le code a été modifié sans redéploiement | script.google.com → « Mes projets » : supprimez les doublons ; puis Gérer les déploiements → ✏️ → **« Nouvelle version »** |
+| « Document ... is missing » | L'ID du Sheet dans `SPREADSHEET_ID` contient une fin d'URL (ou le mauvais ID) | Ne gardez que la suite alphanumérique ; redéployez en « Nouvelle version » |
 | « Impossible de joindre le Drive » | URL mal copiée ou déploiement refusé | L'URL doit finir par `/exec` ; refaites l'étape C |
-| Rien dans le Sheet | Autorisation non accordée | Extensions → Apps Script → Exécuter `doGet` → autoriser |
+| Rien dans le Sheet | Mauvais onglet, ou autorisation non accordée | Les sauvegardes vont dans l'onglet **« Sauvegardes »** du Sheet (créé par le script) ; sinon Extensions → Apps Script → Exécuter `doGet` → autoriser |
 | « Réponse illisible du script » | Vous êtes sur l'URL de développement (`/dev`) | Utilisez l'URL `/exec` du déploiement |
+
+## 🔑 Les 3 règles d'or (apprises à nos dépens)
+
+1. **Modifier le code sans redéployer ne change RIEN.** Google exécute la version figée au moment du déploiement. Toute modification du code exige : Gérer les déploiements → ✏️ → « **Nouvelle version** ».
+2. **Créer un « Nouveau déploiement » change l'URL.** L'application appelle UNE URL précise : si vous créez un nouveau déploiement, il faut mettre à jour l'URL dans l'application (Paramètres avancés). En cas de doute : l'URL dans l'app doit toujours être celle du déploiement actif que vous venez de vérifier.
+3. **Un « Nouveau projet » crée un pont PARALLÈLE invisible.** Si vous refaites la procédure, vérifiez d'abord « Mes projets » sur script.google.com : un doublon de projet génère une deuxième URL vivante que « Gérer les déploiements » du bon projet ne montre pas. Un seul projet, un seul déploiement, une seule URL.
+
+## 🔁 Vous changez l'adresse de l'application ? (déménagement)
+
+Les données (enfants, pointages **et configuration Drive**) vivent dans le navigateur, **attachées à l'adresse de la page**. Une nouvelle adresse = une mémoire vide. Sur la nouvelle adresse : bouton **« Charger depuis le Drive »** → tout revient (données + configuration). À faire par chaque gestionnaire, une fois.
 
 ## 🔐 Rappel sécurité honnête
 
