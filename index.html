@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Logiciel de garderie</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <div class="app-container no-print">
@@ -226,30 +226,30 @@
       </div>
 
       <div class="donnees-section">
-        <h3 class="donnees-titre"><i class="fas fa-cloud"></i> Sauvegarde Drive (Google Sheets)</h3>
-        <p class="donnees-hint">Un clic envoie la sauvegarde complète dans le Google Sheet de l'association (historique daté conservé). Configuration déjà faite ? Vous n'avez plus qu'à cliquer — l'adresse et la clé sont mémorisées.</p>
-        <div class="donnees-boutons">
-          <button class="btn btn-primary" id="btnDriveEnvoyer"><i class="fas fa-cloud-upload-alt"></i> Envoyer vers le Drive</button>
-          <button class="btn btn-light" id="btnDriveCharger"><i class="fas fa-cloud-download-alt"></i> Charger depuis le Drive</button>
-        </div>
-        <p id="driveEtat" style="font-size:.8rem; color:#2d4a60; margin-top:.45rem;"></p>
-        <details class="drive-avance">
-          <summary><i class="fas fa-sliders-h"></i> Paramètres avancés — adresse du script et clé secrète (à remplir une seule fois)</summary>
+        <h3 class="donnees-titre"><i class="fas fa-shield-alt"></i> Sauvegarde de l'application</h3>
+        <p id="driveEtat" class="sauvegarde-etat"></p>
+        <details class="drive-avance" id="driveConfigDetails">
+          <summary><i class="fas fa-sliders-h"></i> Configuration de démarrage (nouveau navigateur)</summary>
           <div class="drive-config">
             <input type="url" id="driveUrl" class="input-field" placeholder="Adresse du script (URL se terminant par /exec)">
             <input type="text" id="driveCle" class="input-field" placeholder="Clé secrète">
-            <p class="donnees-hint" style="margin:0;">Configuration administrateur : voir le guide <em>PAS_A_PAS_DRIVE.md</em> du projet. Ces valeurs sont mémorisées sur cet appareil — ne les partagez que par un canal privé (SMS, mail).</p>
+            <p class="donnees-hint" style="margin:0;">À remplir <strong>une seule fois par navigateur</strong> : adresse du script et clé secrète fournies par l'administrateur (guide <em>PAS_A_PAS_DRIVE.md</em>). Cette configuration est nécessaire pour la sauvegarde Google Drive ; sans elle, utilisez la sauvegarde de secours. Valeurs mémorisées sur cet appareil — à ne partager que par un canal privé (SMS, mail).</p>
           </div>
         </details>
-      </div>
-
-      <div class="donnees-section">
-        <h3 class="donnees-titre"><i class="fas fa-shield-alt"></i> Sauvegardes de l'application</h3>
-        <p class="donnees-hint">Fichier de secours : exportez le JSON et déposez-le sur le Drive de l'association. (Le bouton « Envoyer vers le Drive » ci-dessus fait la même chose automatiquement.)</p>
-        <div class="donnees-boutons">
-          <button class="btn btn-primary" id="btnExportJSON"><i class="fas fa-file-export"></i> Exporter la sauvegarde (JSON)</button>
-          <button class="btn btn-light" id="btnImportJSON"><i class="fas fa-file-import"></i> Importer une sauvegarde (JSON)</button>
-          <input type="file" id="inputJSON" accept=".json,application/json" style="display:none;">
+        <div id="blocPrincipale" style="display:none;">
+          <p class="sauvegarde-titre"><i class="fas fa-cloud"></i> Sauvegarde principale — Google Drive</p>
+          <div class="donnees-boutons">
+            <button class="btn btn-primary" id="btnDriveCharger"><i class="fas fa-cloud-download-alt"></i> Charger depuis le Drive</button>
+            <button class="btn btn-ghost" id="btnDriveEnvoyer"><i class="fas fa-cloud-upload-alt"></i> Envoyer vers le Drive</button>
+          </div>
+        </div>
+        <div id="blocSecours" style="display:none;">
+          <p class="sauvegarde-titre"><i class="fas fa-save"></i> Sauvegarde de secours — fichier JSON</p>
+          <div class="donnees-boutons">
+            <button class="btn btn-primary" id="btnExportJSON"><i class="fas fa-file-export"></i> Exporter la sauvegarde (JSON)</button>
+            <button class="btn btn-light" id="btnImportJSON"><i class="fas fa-file-import"></i> Importer une sauvegarde (JSON)</button>
+            <input type="file" id="inputJSON" accept=".json,application/json" style="display:none;">
+          </div>
         </div>
       </div>
     </div>
@@ -286,7 +286,6 @@
         <li>L'application <strong>sauvegarde automatiquement dans votre navigateur</strong>. Mais un export mensuel vers le Drive est obligatoire pour ne rien perdre.</li>
         <li>L'application fonctionne <strong>100% hors ligne</strong>. Seuls le téléchargement initial et l'export vers le Drive nécessitent Internet.</li>
       </ul>
-      <p><em>(Cette application a été conçue avec l'aide de l'IA DeepSeek.)</em></p>
 
       <h3>🚀 ÉTAPE 1 : Installation (UNE FOIS)</h3>
       <ol>
@@ -383,11 +382,11 @@
 
       <h3>💾 ÉTAPE 7 : La sauvegarde mensuelle (RÉPÉTITIF - OBLIGATOIRE)</h3>
       <p>Les données sont stockées dans votre navigateur. Si vous videz votre cache ou changez d'ordinateur, <strong>vous perdez tout</strong>.</p>
-      <p><strong>Le plus simple : un clic, c'est sauvegardé.</strong> Si l'administrateur a configuré le pont vers Google Sheets, l'onglet <strong>« Données »</strong> propose un bouton <strong>« Envoyer vers le Drive »</strong> : il envoie toute la sauvegarde dans le Google Sheet de l'association (une ligne datée par sauvegarde, l'historique est conservé). Le bouton <strong>« Charger depuis le Drive »</strong> fait l'inverse : il restaure la dernière sauvegarde (utile si vous changez d'ordinateur ou perdez vos données).</p>
-      <div class="doc-note"><strong>Méthode de secours (sans Drive) :</strong> « Exporter la sauvegarde (JSON) » télécharge un fichier <code>sauvegarde-garderie-AAAA-MM-JJ-HHhMM.json</code> que vous déposez manuellement sur le Drive de l'association. Pour restaurer : « Importer une sauvegarde (JSON) ».</div></li>
-        <li>Un fichier <code>sauvegarde-garderie-AAAA-MM-JJ-HHhMM.json</code> se télécharge.</li>
-        <li>Déplacez ce fichier sur le <strong>Google Drive de l'association</strong> (dans le dossier prévu à cet effet).</li>
-      </ol>
+      <p>Deux sauvegardes existent, dans l'onglet « Données » :</p>
+      <ul>
+        <li><strong>Sauvegarde principale — Google Drive</strong> : un clic sur « Envoyer vers le Drive » envoie toute la sauvegarde dans le Google Sheet de l'association (une ligne datée par sauvegarde, l'historique est conservé). « Charger depuis le Drive » fait l'inverse : restaure la dernière sauvegarde — c'est le bouton à utiliser la première fois sur un nouveau navigateur ou un nouvel ordinateur. <em>Nécessite la « Configuration de démarrage » (adresse + clé, à remplir une seule fois par navigateur) : si l'application n'est pas configurée, cette sauvegarde n'est pas disponible.</em></li>
+        <li><strong>Sauvegarde de secours — fichier JSON</strong> : « Exporter la sauvegarde (JSON) » télécharge un fichier <code>sauvegarde-garderie-AAAA-MM-JJ-HHhMM.json</code> à déposer manuellement sur le Drive ; « Importer une sauvegarde (JSON) » restaure un fichier. À utiliser si le Drive n'est pas configuré, ou pour garder une copie hors Google.</li>
+      </ul>
       <p><em>Conseil : gardez une seule sauvegarde par mois (pas besoin d'en faire tous les jours).</em></p>
 
       <h3>🔍 ÉTAPE 8 : Transmettre les informations (RÉPÉTITIF)</h3>
@@ -501,6 +500,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!-- Script principal -->
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

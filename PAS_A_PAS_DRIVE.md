@@ -97,7 +97,7 @@ Partagez-leur simplement **l'adresse du script** et **la clé secrète** (par un
 ## 🔑 Les 3 règles d'or (apprises à nos dépens)
 
 1. **Modifier le code sans redéployer ne change RIEN.** Google exécute la version figée au moment du déploiement. Toute modification du code exige : Gérer les déploiements → ✏️ → « **Nouvelle version** ».
-2. **Créer un « Nouveau déploiement » change l'URL.** L'application appelle UNE URL précise : si vous créez un nouveau déploiement, il faut mettre à jour l'URL dans l'application (Paramètres avancés). En cas de doute : l'URL dans l'app doit toujours être celle du déploiement actif que vous venez de vérifier.
+2. **Créer un « Nouveau déploiement » change l'URL.** L'application appelle UNE URL précise : si vous créez un nouveau déploiement, il faut mettre à jour l'URL dans l'application (Configuration de démarrage, onglet Données). En cas de doute : l'URL dans l'app doit toujours être celle du déploiement actif que vous venez de vérifier.
 3. **Un « Nouveau projet » crée un pont PARALLÈLE invisible.** Si vous refaites la procédure, vérifiez d'abord « Mes projets » sur script.google.com : un doublon de projet génère une deuxième URL vivante que « Gérer les déploiements » du bon projet ne montre pas. Un seul projet, un seul déploiement, une seule URL.
 
 ## 🔁 Vous changez l'adresse de l'application ? (déménagement)

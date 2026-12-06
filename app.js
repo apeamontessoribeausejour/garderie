@@ -1625,22 +1625,47 @@
   const driveCleInput = document.getElementById('driveCle');
   const driveEtat = document.getElementById('driveEtat');
 
-  function majDriveEtat() {
+  let driveTestTimer = null;
+  function configDriveOk() { return !!(state.params.driveUrl && state.params.driveCle); }
+  function majEtatSauvegarde(testReseau) {
+    const ok = configDriveOk();
+    const blocP = document.getElementById('blocPrincipale');
+    const blocS = document.getElementById('blocSecours');
+    const details = document.getElementById('driveConfigDetails');
+    if (blocP) blocP.style.display = ok ? '' : 'none';
+    if (blocS) blocS.style.display = ok ? 'none' : '';
+    if (details && !ok) details.open = true;
     if (!driveEtat) return;
-    if (state.params.driveDernierEnvoi) {
-      const dte = new Date(state.params.driveDernierEnvoi).toLocaleString('fr-FR');
-      driveEtat.textContent = `Dernier envoi vers le Drive : ${dte} — ${state.enfants.length} enfant(s).`;
+    const envoi = state.params.driveDernierEnvoi ? ` Dernier envoi : ${new Date(state.params.driveDernierEnvoi).toLocaleString('fr-FR')}.` : '';
+    if (!ok) {
+      driveEtat.style.color = '#a05a00';
+      driveEtat.textContent = '⚠️ Votre application n’est pas configurée : la sauvegarde Google Drive est indisponible. Remplissez la configuration de démarrage ci-dessous, ou utilisez la sauvegarde de secours.';
+      return;
+    }
+    if (testReseau === undefined) {
+      driveEtat.style.color = '#2d4a60';
+      driveEtat.textContent = '✅ Application configurée.' + envoi + ' Test de connexion au script en cours…';
+      fetch(state.params.driveUrl).then(r => r.text()).then(t => {
+        let res = null; try { res = JSON.parse(t); } catch (e) {}
+        majEtatSauvegarde(!!(res && res.ok));
+      }).catch(() => majEtatSauvegarde(false));
+      return;
+    }
+    if (testReseau) {
+      driveEtat.style.color = '#1f7a4a';
+      driveEtat.textContent = '✅ Application configurée — sauvegarde Google Drive prête.' + envoi;
     } else {
-      driveEtat.textContent = '';
+      driveEtat.style.color = '#a05a00';
+      driveEtat.textContent = '⚠️ Configuration présente, mais le script ne répond pas (hors ligne ? vérifiez l’adresse du script). En attendant, utilisez la sauvegarde de secours.';
     }
   }
   if (driveUrlInput) {
     driveUrlInput.value = state.params.driveUrl || '';
-    driveUrlInput.addEventListener('input', () => { state.params.driveUrl = driveUrlInput.value.trim(); save(); });
+    driveUrlInput.addEventListener('input', () => { state.params.driveUrl = driveUrlInput.value.trim(); save(); clearTimeout(driveTestTimer); driveTestTimer = setTimeout(() => majEtatSauvegarde(), 700); });
   }
   if (driveCleInput) {
     driveCleInput.value = state.params.driveCle || '';
-    driveCleInput.addEventListener('input', () => { state.params.driveCle = driveCleInput.value.trim(); save(); });
+    driveCleInput.addEventListener('input', () => { state.params.driveCle = driveCleInput.value.trim(); save(); clearTimeout(driveTestTimer); driveTestTimer = setTimeout(() => majEtatSauvegarde(), 700); });
   }
 
   async function driveAppeler(action, extra) {
@@ -1664,7 +1689,7 @@
       if (!res) return;
       if (!res.ok) { showConfirm('Le Drive a refus\u00e9 la sauvegarde : ' + (res.erreur || 'raison inconnue'), { infoOnly: true, title: '\u00c9chec de l\'envoi', icon: 'times-circle' }); return; }
       state.params.driveDernierEnvoi = new Date().toISOString(); 
-      save(); majDriveEtat();
+      save(); majEtatSauvegarde(true);
       showConfirm(`Sauvegarde envoy\u00e9e vers le Drive (${state.enfants.length} enfant(s)).`, { infoOnly: true, title: 'Sauvegarde r\u00e9ussie', icon: 'check-circle' });
     } catch (err) {
       showConfirm('Impossible de joindre le Drive.\n\nD\u00e9tail : ' + err.message, { infoOnly: true, title: 'Erreur r\u00e9seau', icon: 'times-circle' });
@@ -1683,7 +1708,7 @@
       showConfirm('Impossible de joindre le Drive.\n\nD\u00e9tail : ' + err.message, { infoOnly: true, title: 'Erreur r\u00e9seau', icon: 'times-circle' });
     }
   });
-  majDriveEtat();
+  majEtatSauvegarde();
 
   /* ============================================================
      NAVIGATION DES ONGLETS PRINCIPAUX

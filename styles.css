@@ -1003,3 +1003,7 @@ details.drive-avance summary::before { content: '▸ '; }
 details.drive-avance[open] summary::before { content: '▾ '; }
 details.drive-avance summary:hover { color: #1b4a6b; }
 details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-top: 0; }
+
+/* ===== RAFFINEMENTS 6 : onglet Données restructuré (sauvegarde principale / secours) ===== */
+.sauvegarde-etat { font-size:.85rem; font-weight:600; margin:.2rem 0 .6rem; }
+.sauvegarde-titre { font-size:.9rem; font-weight:600; color:#1b4a6b; margin:.7rem 0 .35rem; }
