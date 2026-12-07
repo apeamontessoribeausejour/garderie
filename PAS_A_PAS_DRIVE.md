@@ -46,11 +46,12 @@ Ce message peut venir d'un pop-up bloqué, d'un mauvais compte Google actif, ou 
 
 ### Dans les deux variantes, ensuite :
 
-1. **Modifiez la clé secrète** en haut du script :
-   ```
-   const CLE = 'APEAMR-GARDERIE-2025-CHANGEZ-MOI';
-   ```
-   Mettez une longue phrase secrète de votre choix (au moins 20 caractères). Notez-la : elle sera aussi à coller dans l'application.
+1. **Rangez la clé secrète dans le « tiroir » du projet** — elle ne se met plus dans le code :
+   - Ouvrez **⚙️ Paramètres du projet** (dans le menu de gauche de l'éditeur Apps Script).
+   - Descendez à la section **« Propriétés du script »** → cliquez **« Ajouter une propriété de script »**.
+   - **Nom** : `CLE` — **Valeur** : votre clé (longue phrase de votre choix : au moins 20 caractères, lettres minuscules, tirets et quelques chiffres ; pas d'accents ni de symboles).
+   - Notez-la : elle sera aussi à coller dans l'application (étape D-2).
+   - 💡 Pour la changer plus tard (rotation de sécurité), modifiez simplement cette propriété : **le code n'a plus besoin d'être touché**.
 2. Cliquez sur l'icône 💾 (Enregistrer).
 
 > ⚠️ En variante B, le script n'est pas lié au Sheet : c'est **l'ID collé au point 6** qui fait le lien. Si vous collez un ID erroné, l'envoi échouera avec un message d'erreur — vérifiez la copie.
@@ -87,7 +88,7 @@ Partagez-leur simplement **l'adresse du script** et **la clé secrète** (par un
 
 | Symptôme | Cause probable | Solution |
 |---|---|---|
-| « Clé invalide » | La clé du script ≠ clé de l'app | Vérifiez qu'elles sont identiques (resp. étapes B-3 et D-2) |
+| « Clé invalide » | La clé du script ≠ clé de l'app — ou propriété `CLE` absente/vide dans les Propriétés du script | Vérifiez qu'elles sont identiques (resp. étapes B-3 et D-2), et que la propriété `CLE` existe (⚙️ Paramètres du projet → Propriétés du script) |
 | « Clé invalide » malgré une clé exacte | Plusieurs **projets** de script existent (un doublon créé un jour) — ou le code a été modifié sans redéploiement | script.google.com → « Mes projets » : supprimez les doublons ; puis Gérer les déploiements → ✏️ → **« Nouvelle version »** |
 | « Document ... is missing » | L'ID du Sheet dans `SPREADSHEET_ID` contient une fin d'URL (ou le mauvais ID) | Ne gardez que la suite alphanumérique ; redéployez en « Nouvelle version » |
 | « Impossible de joindre le Drive » | URL mal copiée ou déploiement refusé | L'URL doit finir par `/exec` ; refaites l'étape C |
@@ -109,7 +110,7 @@ Symptômes : l'app affiche « Configuration présente, mais le script ne répond
 1. **Collez l'URL `/exec` dans un onglet** : une page d'erreur Google (et pas du JSON `{"ok":true,...}`) confirme que l'URL est morte.
 2. **Corbeille du Drive** (compte de l'association) : cherchez le fichier du projet (nom du projet, icône Apps Script). Présent ? → clic droit → **Restaurer**, puis testez l'ancienne URL dans l'app. Elle peut refonctionner telle quelle.
 3. **Journal d'activité** : dans Drive, icône ⓘ « Détails » sur le dossier `Apps Script` ou sur « Mon Drive » → onglet **Activité** : vous verrez qui a supprimé quoi, et quand.
-4. **Projet introuvable partout ?** Reconstituez en ~10 minutes — rien n'est perdu : les données sont dans le Sheet (jamais touchées), le code est dans le dépôt GitHub (`apps-script/Code.gs`, avec la clé et l'ID déjà inscrits). Suivez l'ÉTAPE B variante B + ÉTAPE C, puis collez la **nouvelle** URL dans l'app (Configuration de démarrage). La clé secrète ne change pas.
+4. **Projet introuvable partout ?** Reconstituez en ~10 minutes — rien n'est perdu : les données sont dans le Sheet (jamais touchées), le code est dans le dépôt GitHub (`apps-script/Code.gs`, avec l'ID déjà inscrit). Suivez l'ÉTAPE B variante B + ÉTAPE C, puis collez la **nouvelle** URL dans l'app (Configuration de démarrage). Pensez à recréer la propriété `CLE` (Paramètres du projet → Propriétés du script) : c'est là que vit la clé.
 5. Après reconstitution : un seul projet, un seul déploiement (règle d'or n°3), et un « Envoyer vers le Drive » de contrôle.
 
 > 💡 Réflexe de prévention : le fichier du projet vit dans le Drive — prévenez les gestionnaires qui font le ménage de ne jamais toucher au dossier `Apps Script`.

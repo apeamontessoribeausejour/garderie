@@ -11,9 +11,12 @@
  * ============================================================
  */
 
-// ⚠️ CLÉ SECRÈTE : changez-la UNE FOIS (au moins 20 caractères),
-// puis reportez exactement la même dans l'application (onglet Données).
-const CLE = 'APEAMR-GARDERIE-2025-CHANGEZ-MOI';
+// 🔐 CLÉ SECRÈTE : elle ne vit PAS dans ce code, mais dans le « tiroir » du
+// projet : Paramètres du projet ⚙️ → Propriétés du script → propriété nommée CLE.
+// Ainsi, même quelqu'un qui lit ce code (partage « lecteur ») ne voit jamais la clé.
+// Pour la changer : modifiez la propriété — pas le code. Si la propriété est absente
+// ou vide, le script refuse toute demande (sécurité par échec sûr).
+const CLE = PropertiesService.getScriptProperties().getProperty('CLE') || '';
 
 const NOM_ONGLET = 'Sauvegardes';
 const MAX_LIGNES = 200; // nombre de sauvegardes conservées dans l'historique
