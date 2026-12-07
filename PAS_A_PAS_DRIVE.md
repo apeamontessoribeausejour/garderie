@@ -94,11 +94,24 @@ Partagez-leur simplement **l'adresse du script** et **la clé secrète** (par un
 | Rien dans le Sheet | Mauvais onglet, ou autorisation non accordée | Les sauvegardes vont dans l'onglet **« Sauvegardes »** du Sheet (créé par le script) ; sinon Extensions → Apps Script → Exécuter `doGet` → autoriser |
 | « Réponse illisible du script » | Vous êtes sur l'URL de développement (`/dev`) | Utilisez l'URL `/exec` du déploiement |
 
-## 🔑 Les 3 règles d'or (apprises à nos dépens)
+## 🔑 Les 4 règles d'or (apprises à nos dépens)
 
 1. **Modifier le code sans redéployer ne change RIEN.** Google exécute la version figée au moment du déploiement. Toute modification du code exige : Gérer les déploiements → ✏️ → « **Nouvelle version** ».
 2. **Créer un « Nouveau déploiement » change l'URL.** L'application appelle UNE URL précise : si vous créez un nouveau déploiement, il faut mettre à jour l'URL dans l'application (Configuration de démarrage, onglet Données). En cas de doute : l'URL dans l'app doit toujours être celle du déploiement actif que vous venez de vérifier.
 3. **Un « Nouveau projet » crée un pont PARALLÈLE invisible.** Si vous refaites la procédure, vérifiez d'abord « Mes projets » sur script.google.com : un doublon de projet génère une deuxième URL vivante que « Gérer les déploiements » du bon projet ne montre pas. Un seul projet, un seul déploiement, une seule URL.
+4. **Le projet Apps Script est un FICHIER du Drive — ne jamais le supprimer.** (Variante B uniquement.) Il vit dans `Mon Drive → Apps Script`, sous le nom du projet, avec une icône spécifique. Supprimer ce fichier dans le Drive = supprimer le projet, son déploiement et son URL — sans aucun avertissement. Un grand ménage du Drive peut donc faire tomber le pont « comme par enchantement » : si l'affiche l'app « le script ne répond pas » et que « Mes projets » est vide, **commencez par la Corbeille du Drive** (les fichiers y survivent 30 jours : clic droit → Restaurer peut faire revivre l'URL d'origine, sans rien reconfigurer).
+
+## 🪦 Le pont est mort ? (projet disparu — diagnostic et reconstitution)
+
+Symptômes : l'app affiche « Configuration présente, mais le script ne répond pas », et/ou « Mes projets » sur script.google.com est vide.
+
+1. **Collez l'URL `/exec` dans un onglet** : une page d'erreur Google (et pas du JSON `{"ok":true,...}`) confirme que l'URL est morte.
+2. **Corbeille du Drive** (compte de l'association) : cherchez le fichier du projet (nom du projet, icône Apps Script). Présent ? → clic droit → **Restaurer**, puis testez l'ancienne URL dans l'app. Elle peut refonctionner telle quelle.
+3. **Journal d'activité** : dans Drive, icône ⓘ « Détails » sur le dossier `Apps Script` ou sur « Mon Drive » → onglet **Activité** : vous verrez qui a supprimé quoi, et quand.
+4. **Projet introuvable partout ?** Reconstituez en ~10 minutes — rien n'est perdu : les données sont dans le Sheet (jamais touchées), le code est dans le dépôt GitHub (`apps-script/Code.gs`, avec la clé et l'ID déjà inscrits). Suivez l'ÉTAPE B variante B + ÉTAPE C, puis collez la **nouvelle** URL dans l'app (Configuration de démarrage). La clé secrète ne change pas.
+5. Après reconstitution : un seul projet, un seul déploiement (règle d'or n°3), et un « Envoyer vers le Drive » de contrôle.
+
+> 💡 Réflexe de prévention : le fichier du projet vit dans le Drive — prévenez les gestionnaires qui font le ménage de ne jamais toucher au dossier `Apps Script`.
 
 ## 🔁 Vous changez l'adresse de l'application ? (déménagement)
 
