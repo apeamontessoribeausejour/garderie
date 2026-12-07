@@ -93,6 +93,7 @@ Partagez-leur simplement **l'adresse du script** et **la clé secrète** (par un
 | « Impossible de joindre le Drive » | URL mal copiée ou déploiement refusé | L'URL doit finir par `/exec` ; refaites l'étape C |
 | Rien dans le Sheet | Mauvais onglet, ou autorisation non accordée | Les sauvegardes vont dans l'onglet **« Sauvegardes »** du Sheet (créé par le script) ; sinon Extensions → Apps Script → Exécuter `doGet` → autoriser |
 | « Réponse illisible du script » | Vous êtes sur l'URL de développement (`/dev`) | Utilisez l'URL `/exec` du déploiement |
+| Éditeur Apps Script inutilisable depuis Firefox (« Impossible d'ouvrir le fichier », écran blanc, boucles de connexion) | Firefox bloque des cookies dont Google a besoin entre ses propres domaines | Faites toute la partie Google (Sheet, Apps Script, déploiements) avec **Chrome** ; l'application elle-même, elle, fonctionne dans n'importe quel navigateur |
 
 ## 🔑 Les 4 règles d'or (apprises à nos dépens)
 
