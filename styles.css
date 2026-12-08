@@ -1022,3 +1022,9 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 .sauv-tab.active { background:#2c6e9c; color:#fff; border-color:#2c6e9c; }
 /* Rattachement visuel : le contenu du panneau est décalé et relié à son onglet par un filet */
 .sauv-panneau { border-left:3px solid #cfe2ef; padding:.1rem 0 .1rem .85rem; margin-top:.3rem; }
+
+/* ===== RAFFINEMENTS 9 : configuration de la sauvegarde en ligne ===== */
+/* Texte d'introduction affiché sous « Configuration » (avant les champs) */
+.config-intro { font-size:.82rem; color:#2d4a60; margin:.2rem 0 .75rem; line-height:1.55; }
+/* Mentions de validation affichées à côté des boutons « Valider » */
+.validation-etat { font-size:.82rem; color:#1f7a4a; font-weight:600; margin-left:.45rem; }

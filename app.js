@@ -1644,11 +1644,20 @@
   function afficherEtat() {
     const ok = configDriveOk();
     if (blocEnLigne) blocEnLigne.style.display = (ok && enLigneValidee) ? '' : 'none';
+    // Mentions courtes à côté des boutons « Valider » (visibles seulement quand tout va bien,
+    // pour réduire les informations affichées en temps normal).
+    const etatLien = document.getElementById('etatLien');
+    const etatCle = document.getElementById('etatCle');
+    if (etatLien) etatLien.textContent = (ok && enLigneValidee) ? 'Liaison établie' : '';
+    if (etatCle) etatCle.textContent = (ok && enLigneValidee) ? 'Clé valide' : '';
     // La configuration reste repliée par défaut : on la déplie uniquement quand on veut configurer.
     if (!driveEtat) return;
-    const envoi = state.params.driveDernierEnvoi ? ` Dernier envoi : ${new Date(state.params.driveDernierEnvoi).toLocaleString('fr-FR')}.` : '';
+    const envoi = state.params.driveDernierEnvoi ? ` Dernière sauvegarde effectuée le : ${new Date(state.params.driveDernierEnvoi).toLocaleString('fr-FR')}.` : '';
     driveEtat.style.color = '#a05a00';
-    if (!state.params.driveUrl) {
+    if (!state.params.driveUrl && !state.params.driveCle) {
+      driveEtat.style.color = '#2d4a60';
+      driveEtat.textContent = 'Aucune sauvegarde détectée.';
+    } else if (!state.params.driveUrl) {
       driveEtat.textContent = '\u26a0\ufe0f Il manque le lien du script : d\u00e9pliez la configuration ci-dessous, ou utilisez la sauvegarde locale.';
     } else if (!state.params.driveCle) {
       driveEtat.textContent = '\u26a0\ufe0f Il manque la cl\u00e9 secr\u00e8te : d\u00e9pliez la configuration ci-dessous.';
@@ -1660,7 +1669,7 @@
       driveEtat.textContent = '\u26a0\ufe0f Configuration enregistr\u00e9e mais non valid\u00e9e : cliquez sur les boutons \u00ab Valider \u00bb ci-dessous.';
     } else {
       driveEtat.style.color = '#1f7a4a';
-      driveEtat.textContent = '\u2705 Liaison \u00e9tablie \u2014 cl\u00e9 valid\u00e9e. Sauvegarde en ligne pr\u00eate.' + envoi;
+      driveEtat.textContent = 'Sauvegarde en ligne pr\u00eate.' + envoi;
     }
   }
 
