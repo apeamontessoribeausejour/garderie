@@ -255,15 +255,17 @@
               <div class="config-champ">
                 <div class="config-titre">Lien du script <button type="button" class="aide-ico" data-aide="aideLien" title="Comment obtenir ce lien ?"><i class="fas fa-info-circle"></i></button></div>
                 <p class="aide-texte" id="aideLien" style="display:none;">Dans Apps Script, cliquez sur <strong>Déployer → Gérer les déploiements</strong>, puis copiez l'URL de l'application Web : elle se termine par <code>/exec</code>. Collez-la dans le champ « Lien du script » ci-dessous.</p>
-                <input type="url" id="driveUrl" class="input-field" placeholder="Adresse du script (URL se terminant par /exec)">
+                <input type="url" id="driveUrl" class="input-field" placeholder="Adresse du script (URL se terminant par /exec)" readonly>
                 <button type="button" class="btn btn-light btn-petit" id="btnValiderLien"><i class="fas fa-plug"></i> Valider le lien</button>
+                <button type="button" class="btn btn-light btn-petit" id="btnModifierLien" style="display:none;"><i class="fas fa-pen"></i> Modifier</button>
                 <span class="validation-etat" id="etatLien"></span>
               </div>
               <div class="config-champ">
                 <div class="config-titre">Clé secrète <button type="button" class="aide-ico" data-aide="aideCle" title="Comment obtenir la clé ?"><i class="fas fa-info-circle"></i></button></div>
                 <p class="aide-texte" id="aideCle" style="display:none;">Dans Apps Script, cliquez sur la roue dentée ⚙️ <strong>Paramètres du projet</strong> ; en bas de page, section « Propriétés du script », copiez la valeur de la propriété <code>CLE</code> et collez-la dans le champ « Clé secrète » ci-dessous.</p>
-                <input type="text" id="driveCle" class="input-field" placeholder="Clé secrète">
+                <input type="text" id="driveCle" class="input-field" placeholder="Clé secrète" readonly>
                 <button type="button" class="btn btn-light btn-petit" id="btnValiderCle"><i class="fas fa-key"></i> Valider la clé</button>
+                <button type="button" class="btn btn-light btn-petit" id="btnModifierCle" style="display:none;"><i class="fas fa-pen"></i> Modifier</button>
                 <span class="validation-etat" id="etatCle"></span>
               </div>
               <p class="donnees-hint" style="margin:0;">Le lien et la clé seront mémorisés dans le navigateur de cet appareil. Un nouvel appareil ou un nouveau navigateur nécessiteront une nouvelle configuration.</p>
@@ -350,6 +352,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!-- Script principal -->
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

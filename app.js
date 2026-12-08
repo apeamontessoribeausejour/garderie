@@ -1644,8 +1644,21 @@
   function afficherEtat() {
     const ok = configDriveOk();
     if (blocEnLigne) blocEnLigne.style.display = (ok && enLigneValidee) ? '' : 'none';
-    // Mentions courtes à côté des boutons « Valider » (visibles seulement quand tout va bien,
-    // pour réduire les informations affichées en temps normal).
+    // Verrou des champs : une fois la configuration validée, les champs sont en lecture seule.
+    // Le bouton « Modifier » déverrouille ; « Valider » reteste et reverrouille.
+    const verrou = enLigneValidee;
+    if (driveUrlInput) driveUrlInput.readOnly = verrou;
+    if (driveCleInput) driveCleInput.readOnly = verrou;
+    const btnVL = document.getElementById('btnValiderLien');
+    const btnML = document.getElementById('btnModifierLien');
+    const btnVC = document.getElementById('btnValiderCle');
+    const btnMC = document.getElementById('btnModifierCle');
+    if (btnVL) btnVL.style.display = verrou ? 'none' : '';
+    if (btnML) btnML.style.display = verrou ? '' : 'none';
+    if (btnVC) btnVC.style.display = verrou ? 'none' : '';
+    if (btnMC) btnMC.style.display = verrou ? '' : 'none';
+    // Mentions courtes à côté des boutons (succès en vert, échec en rouge —
+    // c'est ici que vivent les erreurs, le statut principal reste simple).
     const etatLien = document.getElementById('etatLien');
     const etatCle = document.getElementById('etatCle');
     if (etatLien) {
@@ -1661,23 +1674,12 @@
     // La configuration reste repliée par défaut : on la déplie uniquement quand on veut configurer.
     if (!driveEtat) return;
     const envoi = state.params.driveDernierEnvoi ? ` Dernière sauvegarde effectuée le : ${new Date(state.params.driveDernierEnvoi).toLocaleString('fr-FR')}.` : '';
-    driveEtat.style.color = '#a05a00';
-    if (!state.params.driveUrl && !state.params.driveCle) {
-      driveEtat.style.color = '#2d4a60';
-      driveEtat.textContent = 'Aucune sauvegarde détectée.';
-    } else if (!state.params.driveUrl) {
-      driveEtat.textContent = '\u26a0\ufe0f Il manque le lien du script : d\u00e9pliez la configuration ci-dessous, ou utilisez la sauvegarde locale.';
-    } else if (!state.params.driveCle) {
-      driveEtat.textContent = '\u26a0\ufe0f Il manque la cl\u00e9 secr\u00e8te : d\u00e9pliez la configuration ci-dessous.';
-    } else if (!enLigneValidee && raisonKo === 'cle') {
-      driveEtat.textContent = '\u26a0\ufe0f Cl\u00e9 non valide : la cl\u00e9 enregistr\u00e9e ne correspond pas \u00e0 celle du script (Propri\u00e9t\u00e9s du script \u2192 CLE). V\u00e9rifiez-la ci-dessous. Si le probl\u00e8me persiste, consultez la documentation de l\u2019association.';
-    } else if (!enLigneValidee && raisonKo === 'lien') {
-      driveEtat.textContent = '\u26a0\ufe0f Lien du script probl\u00e9matique : le script ne r\u00e9pond pas \u00e0 cette adresse. V\u00e9rifiez l\u2019URL (elle doit se terminer par /exec). Si le probl\u00e8me persiste, consultez la documentation de l\u2019association.';
-    } else if (!enLigneValidee) {
-      driveEtat.textContent = '\u26a0\ufe0f Configuration enregistr\u00e9e mais non valid\u00e9e : cliquez sur les boutons \u00ab Valider \u00bb ci-dessous.';
-    } else {
+    if (enLigneValidee) {
       driveEtat.style.color = '#1f7a4a';
-      driveEtat.textContent = 'Sauvegarde en ligne pr\u00eate.' + envoi;
+      driveEtat.textContent = 'Sauvegarde en ligne fonctionnelle.' + envoi;
+    } else {
+      driveEtat.style.color = '#a05a00';
+      driveEtat.textContent = 'Sauvegarde en ligne à configurer !';
     }
   }
 
@@ -1721,11 +1723,29 @@
     });
   });
 
+  // Modifier : déverrouille les champs (on ne les touche que volontairement).
+  // Un seul couple lien+clé : modifier l'un ou l'autre déverrouille les deux,
+  // et une validation reteste l'ensemble puis reverrouille.
+  const btnModifierLien = document.getElementById('btnModifierLien');
+  const btnModifierCle = document.getElementById('btnModifierCle');
+  function deverrouillerConfig() {
+    enLigneValidee = false;
+    raisonKo = '';
+    afficherEtat();
+  }
+  if (btnModifierLien) btnModifierLien.addEventListener('click', () => { deverrouillerConfig(); if (driveUrlInput) driveUrlInput.focus(); });
+  if (btnModifierCle) btnModifierCle.addEventListener('click', () => { deverrouillerConfig(); if (driveCleInput) driveCleInput.focus(); });
+
   // Valider le lien : simple GET (pas besoin de clé pour vérifier que le script vit)
   const btnValiderLien = document.getElementById('btnValiderLien');
   if (btnValiderLien) btnValiderLien.addEventListener('click', async () => {
     state.params.driveUrl = driveUrlInput.value.trim(); save();
-    if (!state.params.driveUrl) { enLigneValidee = false; raisonKo = ''; afficherEtat(); return; }
+    if (!state.params.driveUrl) {
+      enLigneValidee = false; raisonKo = ''; afficherEtat();
+      const eL = document.getElementById('etatLien');
+      if (eL) { eL.textContent = 'Lien manquant'; eL.style.color = '#a03030'; }
+      return;
+    }
     enLigneValidee = false; raisonKo = '';
     driveEtat.style.color = '#2d4a60';
     driveEtat.textContent = '\u23f3 Test du lien\u2026';
@@ -1749,7 +1769,12 @@
   const btnValiderCle = document.getElementById('btnValiderCle');
   if (btnValiderCle) btnValiderCle.addEventListener('click', async () => {
     state.params.driveCle = driveCleInput.value.trim(); save();
-    if (!state.params.driveCle || !state.params.driveUrl) { enLigneValidee = false; raisonKo = ''; afficherEtat(); return; }
+    if (!state.params.driveCle || !state.params.driveUrl) {
+      enLigneValidee = false; raisonKo = ''; afficherEtat();
+      const eC = document.getElementById('etatCle');
+      if (eC && !state.params.driveCle) { eC.textContent = 'Clé manquante'; eC.style.color = '#a03030'; }
+      return;
+    }
     await testerEnLigne();  // les mentions à côté des boutons et le statut s'ajustent tout seuls
   });
 
