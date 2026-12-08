@@ -1412,8 +1412,9 @@
     const nErr = lignes.filter(l => l.etat === 'err').length;
     const fmtLabel = formatDetecte === 'C' ? 'C (fichier complet de l\'école)' : formatDetecte === 'B' ? 'B (statut + type, 4 colonnes)' : 'A (type de garderie, 3 colonnes)';
     let html = `<div class="import-summary"><strong>${lignes.length}</strong> ligne(s) détectée(s) — <span style="color:#1f7a4a;">${nNew} nouvelle(s)</span>, <span style="color:#7a5e1c;">${nDup} doublon(s)</span>, <span style="color:#a52c2c;">${nErr} invalide(s)</span><br><span style="font-size:.8rem; color:#2c6e9c;"><i class="fas fa-info-circle"></i> Format détecté : <strong>${fmtLabel}</strong></span></div>`;
-    if (nDup > 0) html += `<label class="radio-line"><input type="radio" name="dupMode" value="ignorer" checked> Ignorer les doublons (rien ne change pour eux)</label><label class="radio-line"><input type="radio" name="dupMode" value="contacts"> Mettre à jour <strong>uniquement les contacts</strong> (inscriptions conservées)</label><label class="radio-line"><input type="radio" name="dupMode" value="maj"> Mettre à jour les doublons (statut, type et contact)</label>`;
-    if (nNew + nDup > 0) html += `<label class="radio-line" style="border-top:1px solid #edf2f7; margin-top:.4rem; padding-top:.5rem;"><input type="checkbox" id="optRemplacerListe"> <strong>Remplacer la liste</strong> : supprimer aussi les enfants absents du fichier <span style="font-size:.72rem; color:#7a5e1c;">(pour la liste annuelle de l'école, quand elle fait foi)</span></label>`;
+    if (nDup > 0) html += `<div style="border:1px solid #dce8f1; border-radius:8px; padding:.55rem .7rem; margin:.45rem 0;"><strong style="font-size:.85rem; color:#1b4a6b;">Pour les enfants déjà connus dans la liste, que dois-je mettre à jour ?</strong><label class="radio-line"><input type="checkbox" id="chkMajContacts"> Les contacts (téléphone et email)</label><label class="radio-line"><input type="checkbox" id="chkMajStatut"> Le statut et le type d'inscription</label><div style="font-size:.75rem; color:#7a5e1c; margin-top:.15rem;">Rien de coché = ils ne sont pas touchés du tout.</div></div>`;
+    if (nNew + nDup > 0) html += `<label class="radio-line" style="border-top:1px solid #edf2f7; margin-top:.4rem; padding-top:.5rem;"><input type="checkbox" id="optRemplacerListe"> <strong>Supprimer de la liste les enfants absents du fichier</strong> <span style="font-size:.72rem; color:#a05a00;">(à cocher seulement pour la grande mise à jour annuelle — attention, un enfant ajouté à la main qui n'est pas dans le fichier serait supprimé)</span></label>`;
+    html += `<div id="importRecap" style="font-size:.82rem; color:#1b4a6b; font-weight:600; margin:.45rem 0 0;"></div>`;
     html += `<div id="apercuExclus" style="color:#a05a00; font-size:.85rem; margin:.35rem 0 0; font-weight:600;"></div>`;
     const isC = formatDetecte === 'C';
     html += `<table class="preview-table"><thead><tr><th>Imp.</th><th>Ligne</th><th>Nom</th><th>Prénom</th>${isC ? '' : '<th>Col. 3</th><th>Col. 4</th>'}<th>Contact</th><th>Email</th><th>Statut</th><th>Type</th><th>État</th></tr></thead><tbody>`;
@@ -1429,10 +1430,40 @@
     html += `</tbody></table>`; 
     previewZone.innerHTML = html;
     majCompteurExclus();
+    majRecapImport();
     if (btnConfirmerImport) { 
       btnConfirmerImport.style.display = (nNew + nDup) > 0 ? 'inline-flex' : 'none'; 
       btnConfirmerImport.disabled = (nNew + nDup) === 0; 
     }
+  }
+
+  // Récapitulatif dynamique de l'import, affiché AVANT de cliquer sur « Importer la sélection »
+  function majRecapImport() {
+    const zone = document.getElementById('importRecap');
+    if (!zone || !importPreview || !previewZone) return;
+    const exclusSet = new Set();
+    previewZone.querySelectorAll('input.import-incl').forEach(cb => { if (!cb.checked) exclusSet.add(cb.getAttribute('data-index')); });
+    const chkC = document.getElementById('chkMajContacts');
+    const chkS = document.getElementById('chkMajStatut');
+    const optR = document.getElementById('optRemplacerListe');
+    const majC = !!(chkC && chkC.checked), majS = !!(chkS && chkS.checked), remplacer = !!(optR && optR.checked);
+    let ajoutes = 0, dupC = 0, dupS = 0, supprimes = 0;
+    importPreview.lignes.forEach(l => {
+      if (l.etat === 'err' || exclusSet.has(String(l.index))) return;
+      if (l.etat === 'new') ajoutes++;
+      else if (l.etat === 'dup') { if (majC) dupC++; if (majS) dupS++; }
+    });
+    if (remplacer) {
+      const presents = new Set(importPreview.lignes.filter(l => l.etat !== 'err' && !exclusSet.has(String(l.index))).map(l => (l.nom + '|' + l.prenom).trim().toLowerCase()));
+      supprimes = state.enfants.filter(e => !presents.has((e.nom + '|' + e.prenom).trim().toLowerCase())).length;
+    }
+    const morceaux = [ajoutes + ' enfant(s) à ajouter'];
+    if (dupC && dupS) morceaux.push(dupS + ' déjà connu(s) : contacts + inscription mis à jour');
+    else if (dupC) morceaux.push(dupC + ' déjà connu(s) : contacts mis à jour');
+    else if (dupS) morceaux.push(dupS + ' déjà connu(s) : inscription mise à jour');
+    else if (importPreview.lignes.some(l => l.etat === 'dup')) morceaux.push('déjà connu(s) : rien ne change');
+    if (supprimes > 0) morceaux.push(supprimes + ' à supprimer (absents du fichier)');
+    zone.textContent = '→ ' + morceaux.join(' · ') + '.';
   }
 
   // Colonne « Importer » de l'aperçu : une ligne décochée est exclue de l'import
@@ -1452,18 +1483,21 @@
         if (tr) tr.classList.toggle('exclue', !e.target.checked);
         majCompteurExclus();
       }
+      majRecapImport();
     });
   }
 
   if (btnConfirmerImport) {
     btnConfirmerImport.addEventListener('click', () => {
       if (!importPreview) return;
-      const modeDup = document.querySelector('input[name="dupMode"]:checked'); 
-      const mode = modeDup ? modeDup.value : 'ignorer';
+      const chkContacts = document.getElementById('chkMajContacts');
+      const chkStatut = document.getElementById('chkMajStatut');
+      const majContacts = !!(chkContacts && chkContacts.checked);
+      const majStatut = !!(chkStatut && chkStatut.checked);
       const optRemplacer = document.getElementById('optRemplacerListe');
       const exclusSet = new Set();
       if (previewZone) previewZone.querySelectorAll('input.import-incl').forEach(cb => { if (!cb.checked) exclusSet.add(cb.getAttribute('data-index')); });
-      let ajoutes = 0, majs = 0, contactsMajs = 0, ignores = 0, exclus = 0;
+      let ajoutes = 0, contactsMajs = 0, statutMajs = 0, ignores = 0, exclus = 0;
       importPreview.lignes.forEach(l => {
         if (l.etat === 'err') { ignores++; return; }
         if (exclusSet.has(String(l.index))) { exclus++; return; }
@@ -1471,25 +1505,22 @@
           state.enfants.push({ id: genId(), nom: l.nom, prenom: l.prenom, statut: l.statut, inscription: l.statut === 'inscrit' ? (l.inscription || 'matin_soir') : '', contact: l.contact || '', email: l.email || '' }); 
           ajoutes++; 
         }
-        else if (l.etat === 'dup' && mode === 'contacts') { 
-          const k = (l.nom + '|' + l.prenom).trim().toLowerCase(); 
-          const existant = state.enfants.find(e => keyEnfant(e) === k); 
-          if (existant && (l.contact || l.email)) {
-            if (l.contact) existant.contact = l.contact;
-            if (l.email) existant.email = l.email;
-            contactsMajs++;
-          } 
-        }
-        else if (l.etat === 'dup' && mode === 'maj') { 
-          const k = (l.nom + '|' + l.prenom).trim().toLowerCase(); 
-          const existant = state.enfants.find(e => keyEnfant(e) === k); 
-          if (existant) { 
-            existant.statut = l.statut; 
-            existant.inscription = l.statut === 'inscrit' ? (l.inscription || 'matin_soir') : ''; 
-            if (l.contact) existant.contact = l.contact; 
-            if (l.email) existant.email = l.email; 
-            majs++; 
-          } 
+        else if (l.etat === 'dup') {
+          const k = (l.nom + '|' + l.prenom).trim().toLowerCase();
+          const existant = state.enfants.find(e => keyEnfant(e) === k);
+          if (existant && (majContacts || majStatut)) {
+            if (majContacts) {
+              if (l.contact) existant.contact = l.contact;
+              if (l.email) existant.email = l.email;
+              contactsMajs++;
+            }
+            if (majStatut) {
+              existant.statut = l.statut;
+              existant.inscription = l.statut === 'inscrit' ? (l.inscription || 'matin_soir') : '';
+              statutMajs++;
+            }
+          }
+          else ignores++;
         }
         else ignores++;
       });
@@ -1507,8 +1538,8 @@
       renderFacturation(); 
       renderTarification(); 
       const morceaux = [`${ajoutes} ajouté(s)`]; 
-      if (majs) morceaux.push(`${majs} mis à jour`); 
       if (contactsMajs) morceaux.push(`${contactsMajs} contact(s) mis à jour`); 
+      if (statutMajs) morceaux.push(`${statutMajs} inscription(s) mise(s) à jour`); 
       if (supprimes) morceaux.push(`${supprimes} supprimé(s) (absents du fichier)`); 
       if (exclus) morceaux.push(`${exclus} exclu(s) (décochés)`); 
       morceaux.push(`${ignores} ignoré(s)`); 
