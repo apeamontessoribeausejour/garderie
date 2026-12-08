@@ -1634,7 +1634,6 @@
   const driveCleInput = document.getElementById('driveCle');
   const driveEtat = document.getElementById('driveEtat');
   const blocEnLigne = document.getElementById('blocEnLigne');
-  const configDetails = document.getElementById('driveConfigDetails');
 
   // La sauvegarde en ligne n'est proposée que si lien ET clé ont été testés avec succès.
   let enLigneValidee = false;
@@ -1645,7 +1644,7 @@
   function afficherEtat() {
     const ok = configDriveOk();
     if (blocEnLigne) blocEnLigne.style.display = (ok && enLigneValidee) ? '' : 'none';
-    if (configDetails && !ok) configDetails.open = true;
+    // La configuration reste repliée par défaut : on la déplie uniquement quand on veut configurer.
     if (!driveEtat) return;
     const envoi = state.params.driveDernierEnvoi ? ` Dernier envoi : ${new Date(state.params.driveDernierEnvoi).toLocaleString('fr-FR')}.` : '';
     driveEtat.style.color = '#a05a00';

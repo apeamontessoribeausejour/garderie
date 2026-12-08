@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Logiciel de garderie</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <div class="app-container no-print">
@@ -224,15 +224,15 @@
       </div>
 
       <div class="donnees-section">
-        <h3 class="donnees-titre"><i class="fas fa-shield-alt"></i> Sauvegarde</h3>
-        <p class="donnees-hint" style="margin-bottom:.5rem;">Choix de la sauvegarde :</p>
+        <h3 class="donnees-titre"><i class="fas fa-shield-alt"></i> Choisissez votre type de sauvegarde</h3>
+        <p class="donnees-hint">Deux façons de protéger vos données : la <strong>sauvegarde locale</strong> télécharge un fichier sur votre appareil, la <strong>sauvegarde en ligne</strong> envoie vos données sur le Drive de l'association.</p>
         <div class="sauv-tabs">
           <button type="button" class="sauv-tab" id="tabSauvLocale" data-sauv="locale"><i class="fas fa-laptop"></i> Sauvegarde locale</button>
           <button type="button" class="sauv-tab" id="tabSauvEnLigne" data-sauv="ligne"><i class="fas fa-cloud"></i> Sauvegarde en ligne</button>
         </div>
 
-        <div id="panneauSauvLocale">
-          <p class="donnees-hint">La plus robuste : le fichier de sauvegarde se télécharge sur <strong>votre appareil</strong> (ordinateur, smartphone ou tablette). <strong>N'oubliez pas de le télécharger ensuite sur le Drive</strong> de l'association.</p>
+        <div id="panneauSauvLocale" class="sauv-panneau">
+          <p class="donnees-hint">Le fichier de sauvegarde se télécharge sur <strong>votre appareil</strong> (ordinateur, smartphone ou tablette). <strong>N'oubliez pas de le télécharger ensuite sur le Drive</strong> de l'association.</p>
           <div class="donnees-boutons">
             <button class="btn btn-primary" id="btnExportJSON"><i class="fas fa-file-export"></i> Exporter la sauvegarde (JSON)</button>
             <button class="btn btn-light" id="btnImportJSON"><i class="fas fa-file-import"></i> Importer une sauvegarde (JSON)</button>
@@ -240,7 +240,7 @@
           </div>
         </div>
 
-        <div id="panneauSauvEnLigne" style="display:none;">
+        <div id="panneauSauvEnLigne" class="sauv-panneau" style="display:none;">
           <p id="driveEtat" class="sauvegarde-etat"></p>
           <div id="blocEnLigne" style="display:none;">
             <div class="donnees-boutons">
@@ -249,7 +249,7 @@
             </div>
           </div>
           <details class="drive-avance" id="driveConfigDetails">
-            <summary><i class="fas fa-sliders-h"></i> Configuration (nouveau navigateur)</summary>
+            <summary><i class="fas fa-sliders-h"></i> Configuration</summary>
             <div class="drive-config">
               <div class="config-champ">
                 <div class="config-titre">Lien du script <button type="button" class="aide-ico" data-aide="aideLien" title="Comment obtenir ce lien ?"><i class="fas fa-info-circle"></i></button></div>
@@ -263,7 +263,7 @@
                 <button type="button" class="btn btn-light btn-petit" id="btnValiderCle"><i class="fas fa-key"></i> Valider la clé</button>
                 <p class="aide-texte" id="aideCle" style="display:none;">Dans Apps Script, cliquez sur la roue dentée ⚙️ <strong>Paramètres du projet</strong> ; en bas de page, section « Propriétés du script », copiez la valeur de la propriété <code>CLE</code> et collez-la dans le champ « Clé secrète » ci-dessus (sans guillemets ni espaces autour).</p>
               </div>
-              <p class="donnees-hint" style="margin:0;">Configuration <strong>une seule fois par navigateur</strong> : une fois le lien validé et la clé validée, les boutons de sauvegarde en ligne apparaissent. Valeurs mémorisées sur cet appareil — à ne partager que par un canal privé (SMS, mail).</p>
+              <p class="donnees-hint" style="margin:0;">Le lien et la clé seront mémorisés dans le navigateur de cet appareil. Un nouvel appareil ou un nouveau navigateur nécessiteront une nouvelle configuration.</p>
             </div>
           </details>
         </div>
@@ -347,6 +347,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!-- Script principal -->
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
