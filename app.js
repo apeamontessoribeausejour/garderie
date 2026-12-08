@@ -329,11 +329,15 @@
         badgeInscr = `<span class="badge ${cls[enfant.inscription]}"><i class="fas fa-clock"></i> ${map[enfant.inscription]}</span>`;
       }
       
+      const telPointage = enfant.contact
+        ? `<a class="pointage-tel" href="tel:${chiffresTel(enfant.contact)}" title="Appeler le responsable légal"><i class="fas fa-phone-alt"></i> ${formaterTel(enfant.contact)}</a>`
+        : '';
       header.innerHTML = `
         <div class="enfant-info">
           <span class="enfant-name">${nomComplet(enfant)}</span>
           <span class="badge ${badgeClass}">${badgeLabel}</span>
           ${badgeInscr}
+          ${telPointage}
         </div>
         
         <div class="enfant-montant">
@@ -350,7 +354,7 @@
 
       const entete = document.createElement('div');
       entete.className = 'ligne-entete';
-      entete.innerHTML = `<span></span><span>Date</span><span>Présence</span><span>Retard</span><span style="text-align:right; padding-right:.3rem;">Tarif</span><span></span>`;
+      entete.innerHTML = `<span></span><span>Date</span><span>Présence</span><span>Retard</span><span title="Écart possible entre la fiche papier et le pointage">À vérifier</span><span style="text-align:right; padding-right:.3rem;">Tarif</span><span></span>`;
       lignesWrap.appendChild(entete);
 
       if (item.lignes.length === 0) {
@@ -443,6 +447,23 @@
         quartWrap.appendChild(nb);
         quartWrap.appendChild(btnUp);
         row.appendChild(quartWrap);
+
+        // À vérifier : case pour matérialiser un écart possible entre la fiche papier
+        // et le pointage (heure de départ contestable), à clarifier avec la surveillante.
+        const douteWrap = document.createElement('div');
+        douteWrap.className = 'doute-case';
+        const chkDoute = document.createElement('input');
+        chkDoute.type = 'checkbox';
+        chkDoute.checked = !!ligne.doute;
+        chkDoute.title = 'À vérifier : écart possible entre la fiche papier et le pointage';
+        chkDoute.addEventListener('change', e => {
+          ligne.doute = e.target.checked || false;
+          row.classList.toggle('en-doute', ligne.doute);
+          save();
+        });
+        douteWrap.appendChild(chkDoute);
+        row.appendChild(douteWrap);
+        if (ligne.doute) row.classList.add('en-doute');
 
         // Tarif
         const tarifEl = document.createElement('div');

@@ -88,11 +88,11 @@ body { background: #f4f7fc; display: flex; justify-content: center; padding: 1.5
 .enfant-group-header .enfant-name { font-weight: 600; color: #1a2e3f; font-size: 1.02rem; }
 .enfant-group-header .enfant-total { font-weight: 700; color: #1b4a6b; background: white; padding: .35rem .9rem; border-radius: 20px; font-size: .9rem; }
 .enfant-lignes { padding: .4rem .8rem .9rem 1rem; }
-.ligne-entete { display: grid; grid-template-columns: 20px 1.2fr 1.2fr 1.2fr 1fr .5fr; gap: .5rem; align-items: center; padding: .4rem 0 .5rem 0; font-size: .72rem; color: #8aa0b0; font-weight: 500; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid #edf2f7; margin-bottom: .4rem; }
+.ligne-entete { display: grid; grid-template-columns: 20px 1.2fr 1.2fr 1.2fr 34px 1fr .5fr; gap: .5rem; align-items: center; padding: .4rem 0 .5rem 0; font-size: .72rem; color: #8aa0b0; font-weight: 500; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid #edf2f7; margin-bottom: .4rem; }
 .ligne-entete > span { padding-left: .5rem; }
 .ligne-date { 
   display: grid; 
-  grid-template-columns: 20px 1.2fr 1.2fr 1.2fr 1fr .5fr; 
+  grid-template-columns: 20px 1.2fr 1.2fr 1.2fr 34px 1fr .5fr; 
   gap: .5rem; 
   align-items: center; 
   padding: .5rem 0; 
@@ -1032,3 +1032,13 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 /* ===== RAFFINEMENTS 10 : clé secrète masquée avec œil ===== */
 .ligne-cle { display:flex; gap:.4rem; align-items:center; }
 .ligne-cle .input-field { flex:1; margin:0; }
+
+/* ===== RAFFINEMENTS 11 : pointage — téléphone + colonne « À vérifier » ===== */
+/* Téléphone cliquable dans l'en-tête de groupe du pointage */
+.pointage-tel { display:inline-flex; align-items:center; gap:.3rem; font-size:.75rem; color:#2c6e9c; text-decoration:none; font-weight:600; }
+.pointage-tel i { font-size:.68rem; }
+.pointage-tel:hover { text-decoration:underline; }
+/* Colonne « À vérifier » : case à cocher + surlignage de la ligne marquée */
+.doute-case { display:flex; justify-content:center; }
+.doute-case input[type="checkbox"] { width:17px; height:17px; accent-color:#d97706; cursor:pointer; }
+.ligne-date.en-doute { background:#fff7ed; box-shadow: inset 3px 0 0 #f59e0b; }
