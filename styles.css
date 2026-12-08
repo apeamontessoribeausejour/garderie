@@ -1042,3 +1042,7 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 .pointage-mail { display:inline-flex; align-items:center; gap:.3rem; font-size:.75rem; color:#fff; background:#2c6e9c; border-radius:14px; padding:.18rem .6rem; text-decoration:none; font-weight:600; }
 .pointage-mail i { font-size:.68rem; }
 .pointage-mail:hover { background:#1b4a6b; }
+
+/* ===== RAFFINEMENTS 12 : message de mail aux parents paramétrable (onglet Données) ===== */
+.message-mail { width:100%; min-height:180px; font-family:inherit; font-size:.88rem; line-height:1.55; color:#1a2e3f; background:#fff; border:1px solid #c5d7e4; border-radius:8px; padding:.6rem .7rem; resize:vertical; box-sizing:border-box; }
+.message-mail:focus { outline:none; border-color:#2c6e9c; box-shadow:0 0 0 2px rgba(44,110,156,.15); }

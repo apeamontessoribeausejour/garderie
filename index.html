@@ -6,7 +6,7 @@
 <title>Logiciel de garderie</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
 <div class="app-container no-print">
@@ -225,6 +225,15 @@
       </div>
 
       <div class="donnees-section">
+        <h3 class="donnees-titre"><i class="fas fa-envelope"></i> Paramétrer l'envoi des mails aux parents</h3>
+        <p class="donnees-hint">Ce message est proposé dans l'onglet Pointage, à côté du téléphone de chaque enfant (bouton « Mail »). Le destinataire, le sujet et ce texte sont pré-remplis dans Gmail ; le mail reste modifiable avant l'envoi. La capture d'écran du pointage est à joindre manuellement.</p>
+        <textarea id="messageMail" class="message-mail" spellcheck="true"></textarea>
+        <div class="donnees-boutons">
+          <button class="btn btn-light btn-petit" id="btnMessageMailDefaut"><i class="fas fa-rotate-left"></i> Restaurer le message d'origine</button>
+        </div>
+      </div>
+
+      <div class="donnees-section">
         <h3 class="donnees-titre"><i class="fas fa-shield-alt"></i> Choisissez votre type de sauvegarde</h3>
         <p class="donnees-hint">Deux façons de protéger vos données : la <strong>sauvegarde locale</strong> télécharge un fichier sur votre appareil, la <strong>sauvegarde en ligne</strong> envoie vos données sur le Drive de l'association.</p>
         <div class="sauv-tabs">
@@ -356,6 +365,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!-- Script principal -->
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

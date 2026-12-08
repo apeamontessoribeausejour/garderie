@@ -289,12 +289,17 @@
   // ===== MAIL GMAIL PRÉ-RÉDIGÉ (POINTAGE) =====
   // Message proposé au responsable ; la capture d'écran du pointage (JPG) est à joindre
   // manuellement : une URL de mail ne peut pas transporter de pièce jointe.
-  const TEXTE_MAIL = "Cher parent, bonjour.\n\nJe suis le responsable de la garderie.\n\nComme vous le savez sans doute, les fiches de présences me permettent d'assurer le suivi en garderie.\nVous trouverez ci-joint les dates de présence et les montants associés à régler à l'association APEAMR.\nJ'espère que le règlement ne nécessitera pas de relance de ma part.\n\nPour rappel je suis bénévole et je compte vivement sur votre collaboration bienveillante afin d'éviter toute relance de ma part.\n\nEn vous remerciant chaleureusement.";
+  const TEXTE_MAIL = "Cher parent, bonjour.\n\nJe suis le responsable de la garderie.\n\nComme vous le savez sans doute, les fiches de présence me permettent d'assurer le suivi en garderie.\nVous trouverez ci-joint les dates de présence et les montants associés à régler à l'association APEAMR.\nJ'espère que le règlement ne nécessitera pas de relance de ma part.\n\nPour rappel je suis bénévole et je compte vivement sur votre collaboration bienveillante afin d'éviter toute relance de ma part.\n\nEn vous remerciant chaleureusement.";
+
+  function texteMailActuel() {
+    const perso = (state.params.messageMail || '').trim();
+    return perso || TEXTE_MAIL;
+  }
 
   function lienGmail(email, nomMois, annee) {
     const sujet = 'Garderie APEAMR — présences et règlement (' + nomMois + ' ' + annee + ')';
     return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(email) +
-      '&su=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(TEXTE_MAIL);
+      '&su=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(texteMailActuel());
   }
 
   function renderFacturation() {
@@ -2182,6 +2187,25 @@
   
   if (prixQuartInput) prixQuartInput.value = state.params.prixQuart;
   if (prixOccasionnelInput) prixOccasionnelInput.value = state.params.prixOccasionnel;
+
+  // Message de mail aux parents : paramétrable dans l'onglet Données
+  const messageMailInput = document.getElementById('messageMail');
+  const btnMessageMailDefaut = document.getElementById('btnMessageMailDefaut');
+  if (messageMailInput) {
+    messageMailInput.value = texteMailActuel();
+    messageMailInput.addEventListener('input', () => {
+      state.params.messageMail = messageMailInput.value.trim() === TEXTE_MAIL ? '' : messageMailInput.value;
+      save();
+    });
+  }
+  if (btnMessageMailDefaut) {
+    btnMessageMailDefaut.addEventListener('click', () => {
+      state.params.messageMail = '';
+      save();
+      if (messageMailInput) messageMailInput.value = TEXTE_MAIL;
+      showConfirm('Le message d’origine a été restauré.', { infoOnly: true, title: 'Message restauré', icon: 'check-circle' });
+    });
+  }
     const btnMarquerTraite = document.getElementById('btnMarquerTraite');
   if (btnMarquerTraite) {
     btnMarquerTraite.addEventListener('click', toggleMoisTraite);
