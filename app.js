@@ -1410,8 +1410,8 @@
     const nNew = lignes.filter(l => l.etat === 'new').length; 
     const nDup = lignes.filter(l => l.etat === 'dup').length; 
     const nErr = lignes.filter(l => l.etat === 'err').length;
-    const fmtLabel = formatDetecte === 'C' ? 'C (fichier complet de l\'école)' : formatDetecte === 'B' ? 'B (statut + type, 4 colonnes)' : 'A (type de garderie, 3 colonnes)';
-    let html = `<div class="import-summary"><strong>${lignes.length}</strong> ligne(s) détectée(s) — <span style="color:#1f7a4a;">${nNew} nouvelle(s)</span>, <span style="color:#7a5e1c;">${nDup} doublon(s)</span>, <span style="color:#a52c2c;">${nErr} invalide(s)</span><br><span style="font-size:.8rem; color:#2c6e9c;"><i class="fas fa-info-circle"></i> Format détecté : <strong>${fmtLabel}</strong></span></div>`;
+    const fmtLabel = formatDetecte === 'C' ? 'fichier complet de l\'école' : formatDetecte === 'B' ? 'liste simple (statut + type d\'inscription)' : 'liste simple (type de garderie)';
+    let html = `<div class="import-summary"><strong>${lignes.length}</strong> ligne(s) lue(s) dans le fichier — <span style="color:#1f7a4a;">${nNew} à ajouter</span>, <span style="color:#7a5e1c;">${nDup} déjà dans votre liste</span>, <span style="color:#a52c2c;">${nErr} illisible(s)</span><br><span style="font-size:.8rem; color:#2c6e9c;"><i class="fas fa-info-circle"></i> Type de fichier reconnu : <strong>${fmtLabel}</strong></span></div>`;
     if (nDup > 0) html += `<div style="border:1px solid #dce8f1; border-radius:8px; padding:.55rem .7rem; margin:.45rem 0;"><strong style="font-size:.85rem; color:#1b4a6b;">Pour les enfants déjà connus dans la liste, que dois-je mettre à jour ?</strong><label class="radio-line"><input type="checkbox" id="chkMajContacts"> Les contacts (téléphone et email)</label><label class="radio-line"><input type="checkbox" id="chkMajStatut"> Le statut et le type d'inscription</label><div style="font-size:.75rem; color:#7a5e1c; margin-top:.15rem;">Rien de coché = ils ne sont pas touchés du tout.</div></div>`;
     if (nNew + nDup > 0) html += `<label class="radio-line" style="border-top:1px solid #edf2f7; margin-top:.4rem; padding-top:.5rem;"><input type="checkbox" id="optRemplacerListe"> <strong>Supprimer de la liste les enfants absents du fichier</strong> <span style="font-size:.72rem; color:#a05a00;">(à cocher seulement pour la grande mise à jour annuelle — attention, un enfant ajouté à la main qui n'est pas dans le fichier serait supprimé)</span></label>`;
     html += `<div id="importRecap" style="font-size:.82rem; color:#1b4a6b; font-weight:600; margin:.45rem 0 0;"></div>`;
@@ -1419,7 +1419,7 @@
     const isC = formatDetecte === 'C';
     html += `<table class="preview-table"><thead><tr><th>Imp.</th><th>Ligne</th><th>Nom</th><th>Prénom</th>${isC ? '' : '<th>Col. 3</th><th>Col. 4</th>'}<th>Contact</th><th>Email</th><th>Statut</th><th>Type</th><th>État</th></tr></thead><tbody>`;
     lignes.forEach(l => {
-      const tag = l.etat === 'new' ? '<span class="preview-tag new">Nouveau</span>' : l.etat === 'dup' ? '<span class="preview-tag dup">Doublon</span>' : `<span class="preview-tag err">Invalide</span> <span style="font-size:.72rem;color:#a52c2c;">${l.raison}</span>`;
+      const tag = l.etat === 'new' ? '<span class="preview-tag new">À ajouter</span>' : l.etat === 'dup' ? '<span class="preview-tag dup">Déjà connu</span>' : `<span class="preview-tag err">Illisible</span> <span style="font-size:.72rem;color:#a52c2c;">${l.raison}</span>`;
       const cls = l.etat === 'err' ? 'invalid' : l.etat === 'dup' ? 'duplicate' : '';
       const statutLabel = l.statut === 'inscrit' ? 'Inscrit' : 'Non inscrit';
       const typeLabel = l.statut === 'non_inscrit' ? '—' : ({ matin: 'Matin', soir: 'Soir', matin_soir: 'Matin+Soir' }[l.inscription] || '—');
