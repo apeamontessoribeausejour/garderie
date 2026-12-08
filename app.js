@@ -1723,6 +1723,16 @@
     });
   });
 
+  // Œil : afficher / masquer la clé secrète (masquée par défaut)
+  const btnVoirCle = document.getElementById('btnVoirCle');
+  if (btnVoirCle) btnVoirCle.addEventListener('click', () => {
+    if (!driveCleInput) return;
+    const masque = driveCleInput.type === 'password';
+    driveCleInput.type = masque ? 'text' : 'password';
+    const ico = btnVoirCle.querySelector('i');
+    if (ico) ico.className = masque ? 'fas fa-eye-slash' : 'fas fa-eye';
+  });
+
   // Modifier : déverrouille les champs (on ne les touche que volontairement).
   // Un seul couple lien+clé : modifier l'un ou l'autre déverrouille les deux,
   // et une validation reteste l'ensemble puis reverrouille.

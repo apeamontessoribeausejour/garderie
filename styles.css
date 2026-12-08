@@ -1028,3 +1028,7 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 .config-intro { font-size:.82rem; color:#2d4a60; margin:.2rem 0 .75rem; line-height:1.55; }
 /* Mentions de validation affichées à côté des boutons « Valider » */
 .validation-etat { font-size:.82rem; color:#1f7a4a; font-weight:600; margin-left:.45rem; }
+
+/* ===== RAFFINEMENTS 10 : clé secrète masquée avec œil ===== */
+.ligne-cle { display:flex; gap:.4rem; align-items:center; }
+.ligne-cle .input-field { flex:1; margin:0; }
