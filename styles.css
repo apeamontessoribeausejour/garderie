@@ -1014,3 +1014,8 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 .aide-ico { background:none; border:none; color:#2c6e9c; cursor:pointer; font-size:.95rem; padding:0; line-height:1; }
 .aide-texte { font-size:.78rem; color:#2d4a60; background:#eef5fa; border-radius:6px; padding:.55rem .65rem; margin:.4rem 0 0; }
 .btn-petit { font-size:.8rem; padding:.3rem .7rem; margin-top:.4rem; }
+
+/* ===== RAFFINEMENTS 8 : onglets de sauvegarde (locale / en ligne) ===== */
+.sauv-tabs { display:flex; gap:.4rem; margin:.1rem 0 .7rem; }
+.sauv-tab { flex:1; border:1px solid #c5d7e4; background:#f4f9fc; color:#2d4a60; border-radius:8px; padding:.5rem .4rem; font-size:.85rem; font-weight:600; cursor:pointer; }
+.sauv-tab.active { background:#2c6e9c; color:#fff; border-color:#2c6e9c; }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Logiciel de garderie</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <div class="app-container no-print">
@@ -224,42 +224,49 @@
       </div>
 
       <div class="donnees-section">
-        <h3 class="donnees-titre"><i class="fas fa-shield-alt"></i> Sauvegarde locale</h3>
-        <p class="donnees-hint">La plus robuste : le fichier de sauvegarde se télécharge sur cet ordinateur. <strong>N'oubliez pas de le télécharger ensuite sur le Drive</strong> de l'association.</p>
-        <div class="donnees-boutons">
-          <button class="btn btn-primary" id="btnExportJSON"><i class="fas fa-file-export"></i> Exporter la sauvegarde (JSON)</button>
-          <button class="btn btn-light" id="btnImportJSON"><i class="fas fa-file-import"></i> Importer une sauvegarde (JSON)</button>
-          <input type="file" id="inputJSON" accept=".json,application/json" style="display:none;">
+        <h3 class="donnees-titre"><i class="fas fa-shield-alt"></i> Sauvegarde</h3>
+        <p class="donnees-hint" style="margin-bottom:.5rem;">Choix de la sauvegarde :</p>
+        <div class="sauv-tabs">
+          <button type="button" class="sauv-tab" id="tabSauvLocale" data-sauv="locale"><i class="fas fa-laptop"></i> Sauvegarde locale</button>
+          <button type="button" class="sauv-tab" id="tabSauvEnLigne" data-sauv="ligne"><i class="fas fa-cloud"></i> Sauvegarde en ligne</button>
         </div>
-      </div>
 
-      <div class="donnees-section">
-        <h3 class="donnees-titre"><i class="fas fa-cloud"></i> Sauvegarde en ligne — Google Drive</h3>
-        <p id="driveEtat" class="sauvegarde-etat"></p>
-        <div id="blocEnLigne" style="display:none;">
+        <div id="panneauSauvLocale">
+          <p class="donnees-hint">La plus robuste : le fichier de sauvegarde se télécharge sur <strong>votre appareil</strong> (ordinateur, smartphone ou tablette). <strong>N'oubliez pas de le télécharger ensuite sur le Drive</strong> de l'association.</p>
           <div class="donnees-boutons">
-            <button class="btn btn-primary" id="btnDriveCharger"><i class="fas fa-cloud-download-alt"></i> Charger depuis le Drive</button>
-            <button class="btn btn-ghost" id="btnDriveEnvoyer"><i class="fas fa-cloud-upload-alt"></i> Sauvegarder sur le Drive</button>
+            <button class="btn btn-primary" id="btnExportJSON"><i class="fas fa-file-export"></i> Exporter la sauvegarde (JSON)</button>
+            <button class="btn btn-light" id="btnImportJSON"><i class="fas fa-file-import"></i> Importer une sauvegarde (JSON)</button>
+            <input type="file" id="inputJSON" accept=".json,application/json" style="display:none;">
           </div>
         </div>
-        <details class="drive-avance" id="driveConfigDetails">
-          <summary><i class="fas fa-sliders-h"></i> Configuration (nouveau navigateur)</summary>
-          <div class="drive-config">
-            <div class="config-champ">
-              <div class="config-titre">Lien du script <button type="button" class="aide-ico" data-aide="aideLien" title="Comment obtenir ce lien ?"><i class="fas fa-info-circle"></i></button></div>
-              <input type="url" id="driveUrl" class="input-field" placeholder="Adresse du script (URL se terminant par /exec)">
-              <button type="button" class="btn btn-light btn-petit" id="btnValiderLien"><i class="fas fa-plug"></i> Valider le lien</button>
-              <p class="aide-texte" id="aideLien" style="display:none;">Ouvrez le fichier « Sauvegardes Garderie » sur le Drive de l'association (vérifiez que vous êtes sur le compte de l'asso pour avoir les droits), cliquez sur <strong>Extensions → Apps Script</strong>, puis sur <strong>Déployer → Gérer les déploiements</strong> et copiez l'URL de l'application Web : elle se termine par <code>/exec</code>. Collez-la dans le champ « Lien du script » ci-dessus. ⚠️ Ne pas utiliser l'URL de test qui se termine par <code>/dev</code>.</p>
+
+        <div id="panneauSauvEnLigne" style="display:none;">
+          <p id="driveEtat" class="sauvegarde-etat"></p>
+          <div id="blocEnLigne" style="display:none;">
+            <div class="donnees-boutons">
+              <button class="btn btn-primary" id="btnDriveCharger"><i class="fas fa-cloud-download-alt"></i> Charger depuis le Drive</button>
+              <button class="btn btn-ghost" id="btnDriveEnvoyer"><i class="fas fa-cloud-upload-alt"></i> Sauvegarder sur le Drive</button>
             </div>
-            <div class="config-champ">
-              <div class="config-titre">Clé secrète <button type="button" class="aide-ico" data-aide="aideCle" title="Comment obtenir la clé ?"><i class="fas fa-info-circle"></i></button></div>
-              <input type="text" id="driveCle" class="input-field" placeholder="Clé secrète">
-              <button type="button" class="btn btn-light btn-petit" id="btnValiderCle"><i class="fas fa-key"></i> Valider la clé</button>
-              <p class="aide-texte" id="aideCle" style="display:none;">Dans Apps Script, cliquez sur la roue dentée ⚙️ <strong>Paramètres du projet</strong> ; en bas de page, section « Propriétés du script », copiez la valeur de la propriété <code>CLE</code> et collez-la dans le champ « Clé secrète » ci-dessus (sans guillemets ni espaces autour).</p>
-            </div>
-            <p class="donnees-hint" style="margin:0;">Configuration <strong>une seule fois par navigateur</strong> : une fois le lien validé et la clé validée, les boutons de sauvegarde en ligne apparaissent. Valeurs mémorisées sur cet appareil — à ne partager que par un canal privé (SMS, mail).</p>
           </div>
-        </details>
+          <details class="drive-avance" id="driveConfigDetails">
+            <summary><i class="fas fa-sliders-h"></i> Configuration (nouveau navigateur)</summary>
+            <div class="drive-config">
+              <div class="config-champ">
+                <div class="config-titre">Lien du script <button type="button" class="aide-ico" data-aide="aideLien" title="Comment obtenir ce lien ?"><i class="fas fa-info-circle"></i></button></div>
+                <input type="url" id="driveUrl" class="input-field" placeholder="Adresse du script (URL se terminant par /exec)">
+                <button type="button" class="btn btn-light btn-petit" id="btnValiderLien"><i class="fas fa-plug"></i> Valider le lien</button>
+                <p class="aide-texte" id="aideLien" style="display:none;">Ouvrez le fichier « Sauvegardes Garderie » sur le Drive de l'association (vérifiez que vous êtes sur le compte de l'asso pour avoir les droits), cliquez sur <strong>Extensions → Apps Script</strong>, puis sur <strong>Déployer → Gérer les déploiements</strong> et copiez l'URL de l'application Web : elle se termine par <code>/exec</code>. Collez-la dans le champ « Lien du script » ci-dessus. ⚠️ Ne pas utiliser l'URL de test qui se termine par <code>/dev</code>.</p>
+              </div>
+              <div class="config-champ">
+                <div class="config-titre">Clé secrète <button type="button" class="aide-ico" data-aide="aideCle" title="Comment obtenir la clé ?"><i class="fas fa-info-circle"></i></button></div>
+                <input type="text" id="driveCle" class="input-field" placeholder="Clé secrète">
+                <button type="button" class="btn btn-light btn-petit" id="btnValiderCle"><i class="fas fa-key"></i> Valider la clé</button>
+                <p class="aide-texte" id="aideCle" style="display:none;">Dans Apps Script, cliquez sur la roue dentée ⚙️ <strong>Paramètres du projet</strong> ; en bas de page, section « Propriétés du script », copiez la valeur de la propriété <code>CLE</code> et collez-la dans le champ « Clé secrète » ci-dessus (sans guillemets ni espaces autour).</p>
+              </div>
+              <p class="donnees-hint" style="margin:0;">Configuration <strong>une seule fois par navigateur</strong> : une fois le lien validé et la clé validée, les boutons de sauvegarde en ligne apparaissent. Valeurs mémorisées sur cet appareil — à ne partager que par un canal privé (SMS, mail).</p>
+            </div>
+          </details>
+        </div>
       </div>
     </div>
   </div>
@@ -340,6 +347,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!-- Script principal -->
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

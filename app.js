@@ -1619,6 +1619,15 @@
   }
 
   /* ============================================================
+     CHARGEMENT DE L'ÉTAT ENREGISTRÉ
+     On charge la mémoire du navigateur AVANT tout bloc qui lit
+     state.params (sinon la configuration Drive paraissait absente
+     à chaque rafraîchissement de la page, et un save() précoce
+     aurait pu écraser les données enregistrées).
+     ============================================================ */
+  load();
+
+  /* ============================================================
      SAUVEGARDE DRIVE (GOOGLE SHEETS VIA APPS SCRIPT)
      ============================================================ */
   const driveUrlInput = document.getElementById('driveUrl');
@@ -1792,7 +1801,27 @@
     }
   });
 
-  // Au démarrage : si une configuration est enregistrée, on la teste discrètement (lien ET clé).
+  /* ---- Onglets de sauvegarde : locale / en ligne (un seul visible, dernier utilisé mémorisé) ---- */
+  const ongletsSauv = { locale: document.getElementById('panneauSauvLocale'), ligne: document.getElementById('panneauSauvEnLigne') };
+  function afficherOngletSauvegarde(nom) {
+    if (!ongletsSauv.locale) return;
+    if (!ongletsSauv[nom]) nom = 'locale';
+    state.params.ongletSauvegarde = nom;
+    save();
+    Object.keys(ongletsSauv).forEach(k => {
+      ongletsSauv[k].style.display = (k === nom) ? '' : 'none';
+      const btn = document.getElementById(k === 'locale' ? 'tabSauvLocale' : 'tabSauvEnLigne');
+      if (btn) btn.classList.toggle('active', k === nom);
+    });
+  }
+  const tabSauvLocale = document.getElementById('tabSauvLocale');
+  const tabSauvEnLigne = document.getElementById('tabSauvEnLigne');
+  if (tabSauvLocale) tabSauvLocale.addEventListener('click', () => afficherOngletSauvegarde('locale'));
+  if (tabSauvEnLigne) tabSauvEnLigne.addEventListener('click', () => afficherOngletSauvegarde('ligne'));
+
+  // Au démarrage : on active le dernier onglet de sauvegarde utilisé (défaut : locale),
+  // puis si une configuration est enregistrée, on la teste discrètement (lien ET clé).
+  afficherOngletSauvegarde(state.params.ongletSauvegarde);
   afficherEtat();
   if (configDriveOk()) testerEnLigne();
 
