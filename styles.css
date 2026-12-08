@@ -1007,3 +1007,10 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 /* ===== RAFFINEMENTS 6 : onglet Données restructuré (sauvegarde principale / secours) ===== */
 .sauvegarde-etat { font-size:.85rem; font-weight:600; margin:.2rem 0 .6rem; }
 .sauvegarde-titre { font-size:.9rem; font-weight:600; color:#1b4a6b; margin:.7rem 0 .35rem; }
+
+/* ===== RAFFINEMENTS 7 : sauvegarde locale / en ligne avec validation ===== */
+.config-champ { margin-bottom:.6rem; }
+.config-titre { font-size:.82rem; font-weight:600; color:#1b4a6b; display:flex; align-items:center; gap:.4rem; margin:.3rem 0 .3rem; }
+.aide-ico { background:none; border:none; color:#2c6e9c; cursor:pointer; font-size:.95rem; padding:0; line-height:1; }
+.aide-texte { font-size:.78rem; color:#2d4a60; background:#eef5fa; border-radius:6px; padding:.55rem .65rem; margin:.4rem 0 0; }
+.btn-petit { font-size:.8rem; padding:.3rem .7rem; margin-top:.4rem; }

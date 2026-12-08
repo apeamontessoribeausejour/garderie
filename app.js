@@ -1624,91 +1624,177 @@
   const driveUrlInput = document.getElementById('driveUrl');
   const driveCleInput = document.getElementById('driveCle');
   const driveEtat = document.getElementById('driveEtat');
+  const blocEnLigne = document.getElementById('blocEnLigne');
+  const configDetails = document.getElementById('driveConfigDetails');
 
-  let driveTestTimer = null;
+  // La sauvegarde en ligne n'est proposée que si lien ET clé ont été testés avec succès.
+  let enLigneValidee = false;
+  let raisonKo = '';   // 'cle' | 'lien' | ''
+
   function configDriveOk() { return !!(state.params.driveUrl && state.params.driveCle); }
-  function majEtatSauvegarde(testReseau) {
+
+  function afficherEtat() {
     const ok = configDriveOk();
-    const blocP = document.getElementById('blocPrincipale');
-    const blocS = document.getElementById('blocSecours');
-    const details = document.getElementById('driveConfigDetails');
-    if (blocP) blocP.style.display = ok ? '' : 'none';
-    if (blocS) blocS.style.display = ok ? 'none' : '';
-    if (details && !ok) details.open = true;
+    if (blocEnLigne) blocEnLigne.style.display = (ok && enLigneValidee) ? '' : 'none';
+    if (configDetails && !ok) configDetails.open = true;
     if (!driveEtat) return;
     const envoi = state.params.driveDernierEnvoi ? ` Dernier envoi : ${new Date(state.params.driveDernierEnvoi).toLocaleString('fr-FR')}.` : '';
-    if (!ok) {
-      driveEtat.style.color = '#a05a00';
-      driveEtat.textContent = '⚠️ Votre application n’est pas configurée : la sauvegarde Google Drive est indisponible. Remplissez la configuration de démarrage ci-dessous, ou utilisez la sauvegarde de secours.';
-      return;
-    }
-    if (testReseau === undefined) {
-      driveEtat.style.color = '#2d4a60';
-      driveEtat.textContent = '✅ Application configurée.' + envoi + ' Test de connexion au script en cours…';
-      fetch(state.params.driveUrl).then(r => r.text()).then(t => {
-        let res = null; try { res = JSON.parse(t); } catch (e) {}
-        majEtatSauvegarde(!!(res && res.ok));
-      }).catch(() => majEtatSauvegarde(false));
-      return;
-    }
-    if (testReseau) {
-      driveEtat.style.color = '#1f7a4a';
-      driveEtat.textContent = '✅ Application configurée — sauvegarde Google Drive prête.' + envoi;
+    driveEtat.style.color = '#a05a00';
+    if (!state.params.driveUrl) {
+      driveEtat.textContent = '\u26a0\ufe0f Il manque le lien du script : d\u00e9pliez la configuration ci-dessous, ou utilisez la sauvegarde locale.';
+    } else if (!state.params.driveCle) {
+      driveEtat.textContent = '\u26a0\ufe0f Il manque la cl\u00e9 secr\u00e8te : d\u00e9pliez la configuration ci-dessous.';
+    } else if (!enLigneValidee && raisonKo === 'cle') {
+      driveEtat.textContent = '\u26a0\ufe0f Cl\u00e9 non valide : la cl\u00e9 enregistr\u00e9e ne correspond pas \u00e0 celle du script (Propri\u00e9t\u00e9s du script \u2192 CLE). V\u00e9rifiez-la ci-dessous. Si le probl\u00e8me persiste, consultez la documentation de l\u2019association.';
+    } else if (!enLigneValidee && raisonKo === 'lien') {
+      driveEtat.textContent = '\u26a0\ufe0f Lien du script probl\u00e9matique : le script ne r\u00e9pond pas \u00e0 cette adresse. V\u00e9rifiez l\u2019URL (elle doit se terminer par /exec). Si le probl\u00e8me persiste, consultez la documentation de l\u2019association.';
+    } else if (!enLigneValidee) {
+      driveEtat.textContent = '\u26a0\ufe0f Configuration enregistr\u00e9e mais non valid\u00e9e : cliquez sur les boutons \u00ab Valider \u00bb ci-dessous.';
     } else {
-      driveEtat.style.color = '#a05a00';
-      driveEtat.textContent = '⚠️ Configuration présente, mais le script ne répond pas (hors ligne ? vérifiez l’adresse du script). En attendant, utilisez la sauvegarde de secours.';
+      driveEtat.style.color = '#1f7a4a';
+      driveEtat.textContent = '\u2705 Liaison \u00e9tablie \u2014 cl\u00e9 valid\u00e9e. Sauvegarde en ligne pr\u00eate.' + envoi;
     }
   }
+
+  // Test complet : une vraie demande signée avec la clé (action « lire »).
+  // Résultat : 'ok' | 'cle' | 'lien' | 'incomplet'
+  async function testerEnLigne() {
+    raisonKo = '';
+    if (!configDriveOk()) { enLigneValidee = false; afficherEtat(); return 'incomplet'; }
+    driveEtat.style.color = '#2d4a60';
+    driveEtat.textContent = '\u23f3 Test de la sauvegarde en ligne\u2026';
+    try {
+      const res = await driveAppeler('lire');
+      if (!res) { enLigneValidee = false; afficherEtat(); return 'incomplet'; }
+      if (res.ok) { enLigneValidee = true; afficherEtat(); return 'ok'; }
+      enLigneValidee = false;
+      raisonKo = String(res.erreur || '').includes('Cl\u00e9') ? 'cle' : 'lien';
+      afficherEtat();
+      return raisonKo;
+    } catch (err) {
+      enLigneValidee = false;
+      raisonKo = 'lien';
+      afficherEtat();
+      return 'lien';
+    }
+  }
+
   if (driveUrlInput) {
     driveUrlInput.value = state.params.driveUrl || '';
-    driveUrlInput.addEventListener('input', () => { state.params.driveUrl = driveUrlInput.value.trim(); save(); clearTimeout(driveTestTimer); driveTestTimer = setTimeout(() => majEtatSauvegarde(), 700); });
+    driveUrlInput.addEventListener('input', () => { state.params.driveUrl = driveUrlInput.value.trim(); enLigneValidee = false; raisonKo = ''; save(); afficherEtat(); });
   }
   if (driveCleInput) {
     driveCleInput.value = state.params.driveCle || '';
-    driveCleInput.addEventListener('input', () => { state.params.driveCle = driveCleInput.value.trim(); save(); clearTimeout(driveTestTimer); driveTestTimer = setTimeout(() => majEtatSauvegarde(), 700); });
+    driveCleInput.addEventListener('input', () => { state.params.driveCle = driveCleInput.value.trim(); enLigneValidee = false; raisonKo = ''; save(); afficherEtat(); });
   }
+
+  // ℹ️ Aides cliquables (petites icônes information)
+  document.querySelectorAll('.aide-ico').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cible = document.getElementById(btn.dataset.aide);
+      if (cible) cible.style.display = (cible.style.display === 'none') ? '' : 'none';
+    });
+  });
+
+  // Valider le lien : simple GET (pas besoin de clé pour vérifier que le script vit)
+  const btnValiderLien = document.getElementById('btnValiderLien');
+  if (btnValiderLien) btnValiderLien.addEventListener('click', async () => {
+    state.params.driveUrl = driveUrlInput.value.trim(); save();
+    if (!state.params.driveUrl) { showConfirm('Collez d\u2019abord l\u2019adresse du script dans le champ ci-dessus.', { infoOnly: true, title: 'Lien manquant', icon: 'info-circle' }); return; }
+    driveEtat.textContent = '\u23f3 Test du lien\u2026';
+    try {
+      const r = await fetch(state.params.driveUrl);
+      const t = await r.text();
+      let res = null; try { res = JSON.parse(t); } catch (e) {}
+      if (res && res.ok) {
+        showConfirm('Le script r\u00e9pond bien \u00e0 cette adresse.', { infoOnly: true, title: 'Liaison \u00e9tablie', icon: 'check-circle' });
+        if (state.params.driveCle) await testerEnLigne(); else afficherEtat();
+      } else {
+        showConfirm('Le script ne r\u00e9pond pas correctement \u00e0 cette adresse. V\u00e9rifiez l\u2019URL : elle doit se terminer par /exec.', { infoOnly: true, title: 'Lien du script probl\u00e9matique', icon: 'times-circle' });
+        afficherEtat();
+      }
+    } catch (err) {
+      showConfirm('Le script ne r\u00e9pond pas \u00e0 cette adresse. V\u00e9rifiez l\u2019URL (elle doit se terminer par /exec) et votre connexion.', { infoOnly: true, title: 'Lien du script probl\u00e9matique', icon: 'times-circle' });
+      afficherEtat();
+    }
+  });
+
+  // Valider la clé : vraie demande signée, la seule qui prouve que la clé est bonne
+  const btnValiderCle = document.getElementById('btnValiderCle');
+  if (btnValiderCle) btnValiderCle.addEventListener('click', async () => {
+    state.params.driveCle = driveCleInput.value.trim(); save();
+    if (!state.params.driveCle) { showConfirm('Collez d\u2019abord la cl\u00e9 secr\u00e8te dans le champ ci-dessus.', { infoOnly: true, title: 'Cl\u00e9 manquante', icon: 'info-circle' }); return; }
+    if (!state.params.driveUrl) { showConfirm('Renseignez d\u2019abord le lien du script, puis validez-le.', { infoOnly: true, title: 'Lien manquant', icon: 'info-circle' }); return; }
+    const resultat = await testerEnLigne();
+    if (resultat === 'ok') showConfirm('La cl\u00e9 est correcte : la sauvegarde en ligne est pr\u00eate.', { infoOnly: true, title: 'Cl\u00e9 secr\u00e8te enregistr\u00e9e', icon: 'check-circle' });
+    else if (resultat === 'cle') showConfirm('La cl\u00e9 saisie ne correspond pas \u00e0 celle du script (Propri\u00e9t\u00e9s du script \u2192 CLE). V\u00e9rifiez-la et validez \u00e0 nouveau.', { infoOnly: true, title: 'Cl\u00e9 non valide', icon: 'times-circle' });
+    else if (resultat === 'lien') showConfirm('Le script ne r\u00e9pond pas : impossible de tester la cl\u00e9. V\u00e9rifiez d\u2019abord le lien du script.', { infoOnly: true, title: 'Lien du script probl\u00e9matique', icon: 'times-circle' });
+  });
 
   async function driveAppeler(action, extra) {
     const url = state.params.driveUrl, cle = state.params.driveCle;
-    if (!url || !cle) { 
-      showConfirm('Configurez d\'abord l\'adresse du script et la cl\u00e9 secr\u00e8te (champs ci-dessus).', { infoOnly: true, title: 'Drive non configur\u00e9', icon: 'info-circle' }); 
-      return null; 
+    if (!url || !cle) {
+      showConfirm('Configurez d\u2019abord le lien du script et la cl\u00e9 secr\u00e8te (configuration ci-dessous).', { infoOnly: true, title: 'Sauvegarde en ligne non configur\u00e9e', icon: 'info-circle' });
+      return null;
     }
     const reponse = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ cle: cle, action: action }, extra || {})) });
     const texte = await reponse.text();
-    let res; 
-    try { res = JSON.parse(texte); } 
+    let res;
+    try { res = JSON.parse(texte); }
     catch (e) { throw new Error('R\u00e9ponse illisible du script : ' + String(texte).slice(0, 120)); }
     return res;
   }
 
+  // Met à jour l'état après un échec : masque les boutons et pointe la cause
+  function marquerEchec(res) {
+    enLigneValidee = false;
+    raisonKo = (res && String(res.erreur || '').includes('Clé')) ? 'cle' : 'lien';
+    afficherEtat();
+  }
+
+  // Message d'erreur précis selon la cause : lien ou clé
+  function expliquerErreurDrive(err, res) {
+    if (res && String(res.erreur || '').includes('Cl\u00e9')) {
+      return 'Cl\u00e9 non valide : la cl\u00e9 enregistr\u00e9e ne correspond pas \u00e0 celle du script (Propri\u00e9t\u00e9s du script \u2192 CLE). V\u00e9rifiez la configuration ci-dessus. Si le probl\u00e8me persiste, consultez la documentation de l\u2019association.';
+    }
+    const detail = err ? (' D\u00e9tail : ' + err.message) : '';
+    return 'Lien du script probl\u00e9matique : le script ne r\u00e9pond pas (ou r\u00e9pond de fa\u00e7on inattendue). V\u00e9rifiez l\u2019adresse : elle doit se terminer par /exec.' + detail + ' Si le probl\u00e8me persiste, consultez la documentation de l\u2019association.';
+  }
+
   const btnDriveEnvoyer = document.getElementById('btnDriveEnvoyer');
   if (btnDriveEnvoyer) btnDriveEnvoyer.addEventListener('click', async () => {
+    let res = null;
     try {
-      const res = await driveAppeler('sauver', { json: JSON.stringify(construireSauvegarde()), nbEnfants: state.enfants.length });
+      res = await driveAppeler('sauver', { json: JSON.stringify(construireSauvegarde()), nbEnfants: state.enfants.length });
       if (!res) return;
-      if (!res.ok) { showConfirm('Le Drive a refus\u00e9 la sauvegarde : ' + (res.erreur || 'raison inconnue'), { infoOnly: true, title: '\u00c9chec de l\'envoi', icon: 'times-circle' }); return; }
-      state.params.driveDernierEnvoi = new Date().toISOString(); 
-      save(); majEtatSauvegarde(true);
+      if (!res.ok) { marquerEchec(res); showConfirm(expliquerErreurDrive(null, res), { infoOnly: true, title: (String(res.erreur || '').includes('Cl\u00e9')) ? 'Cl\u00e9 non valide' : '\u00c9chec de l\u2019envoi', icon: 'times-circle' }); return; }
+      state.params.driveDernierEnvoi = new Date().toISOString();
+      save();
+      enLigneValidee = true; raisonKo = ''; afficherEtat();
       showConfirm(`Sauvegarde envoy\u00e9e vers le Drive (${state.enfants.length} enfant(s)).`, { infoOnly: true, title: 'Sauvegarde r\u00e9ussie', icon: 'check-circle' });
     } catch (err) {
-      showConfirm('Impossible de joindre le Drive.\n\nD\u00e9tail : ' + err.message, { infoOnly: true, title: 'Erreur r\u00e9seau', icon: 'times-circle' });
+      showConfirm(expliquerErreurDrive(err, null), { infoOnly: true, title: 'Lien du script probl\u00e9matique', icon: 'times-circle' });
     }
   });
 
   const btnDriveCharger = document.getElementById('btnDriveCharger');
   if (btnDriveCharger) btnDriveCharger.addEventListener('click', async () => {
+    let res = null;
     try {
-      const res = await driveAppeler('lire');
+      res = await driveAppeler('lire');
       if (!res) return;
-      if (!res.ok) { showConfirm('Le Drive a refus\u00e9 la lecture : ' + (res.erreur || 'raison inconnue'), { infoOnly: true, title: '\u00c9chec', icon: 'times-circle' }); return; }
-      if (!res.json) { showConfirm('Le Drive ne contient aucune sauvegarde. Envoyez d\'abord la liste avec \u00ab Envoyer vers le Drive \u00bb.', { infoOnly: true, title: 'Drive vide', icon: 'info-circle' }); return; }
+      if (!res.ok) { marquerEchec(res); showConfirm(expliquerErreurDrive(null, res), { infoOnly: true, title: (String(res.erreur || '').includes('Cl\u00e9')) ? 'Cl\u00e9 non valide' : '\u00c9chec', icon: 'times-circle' }); return; }
+      if (!res.json) { showConfirm('Le Drive ne contient aucune sauvegarde. Faites d\u2019abord une \u00ab Sauvegarder sur le Drive \u00bb.', { infoOnly: true, title: 'Drive vide', icon: 'info-circle' }); return; }
       restaurerJSON(res.json);
     } catch (err) {
-      showConfirm('Impossible de joindre le Drive.\n\nD\u00e9tail : ' + err.message, { infoOnly: true, title: 'Erreur r\u00e9seau', icon: 'times-circle' });
+      marquerEchec(null);
+      showConfirm(expliquerErreurDrive(err, null), { infoOnly: true, title: 'Lien du script probl\u00e9matique', icon: 'times-circle' });
     }
   });
-  majEtatSauvegarde();
+
+  // Au démarrage : si une configuration est enregistrée, on la teste discrètement (lien ET clé).
+  afficherEtat();
+  if (configDriveOk()) testerEnLigne();
 
   /* ============================================================
      NAVIGATION DES ONGLETS PRINCIPAUX

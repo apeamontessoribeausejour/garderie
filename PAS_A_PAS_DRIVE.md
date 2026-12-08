@@ -8,7 +8,7 @@ Ce guide est pour **l'administrateur** (celle/celui qui possède le compte Googl
 
 - L'application envoie sa sauvegarde complète (JSON) dans un **Google Sheet** de l'association.
 - **Une ligne = une sauvegarde datée** (historique des 200 dernières : votre règle Version_Stable est respectée).
-- Un clic sur « Envoyer vers le Drive » sauvegarde ; un clic sur « Charger depuis le Drive » restaure la dernière sauvegarde.
+- Un clic sur « Sauvegarder sur le Drive » sauvegarde ; un clic sur « Charger depuis le Drive » restaure la dernière sauvegarde.
 
 ## Ce qu'il ne faut PAS craindre
 
@@ -72,7 +72,7 @@ Ce message peut venir d'un pop-up bloqué, d'un mauvais compte Google actif, ou 
 1. Ouvrez l'URL `/exec` dans un navigateur : vous devez voir `{"ok":true,"script":"garderie-apeamr",...}`. Si oui, le pont est vivant.
 2. Dans l'application Garderie, onglet **Données → Sauvegarde Drive (Google Sheets)** :
    - collez **l'adresse** (étape C-5) et **la clé** (étape B-3) ;
-   - cliquez **« Envoyer vers le Drive »** ;
+   - cliquez **« Sauvegarder sur le Drive »** ;
    - retournez dans le Sheet : une ligne avec la date, le nombre d'enfants et la sauvegarde doit être apparue dans l'onglet « Sauvegardes ». 🎉
 
 ## ÉTAPE E — Donner accès aux autres gestionnaires
@@ -111,7 +111,7 @@ Symptômes : l'app affiche « Configuration présente, mais le script ne répond
 2. **Corbeille du Drive** (compte de l'association) : cherchez le fichier du projet (nom du projet, icône Apps Script). Présent ? → clic droit → **Restaurer**, puis testez l'ancienne URL dans l'app. Elle peut refonctionner telle quelle.
 3. **Journal d'activité** : dans Drive, icône ⓘ « Détails » sur le dossier `Apps Script` ou sur « Mon Drive » → onglet **Activité** : vous verrez qui a supprimé quoi, et quand.
 4. **Projet introuvable partout ?** Reconstituez en ~10 minutes — rien n'est perdu : les données sont dans le Sheet (jamais touchées), le code est dans le dépôt GitHub (`apps-script/Code.gs`, avec l'ID déjà inscrit). Suivez l'ÉTAPE B variante B + ÉTAPE C, puis collez la **nouvelle** URL dans l'app (Configuration de démarrage). Pensez à recréer la propriété `CLE` (Paramètres du projet → Propriétés du script) : c'est là que vit la clé.
-5. Après reconstitution : un seul projet, un seul déploiement (règle d'or n°3), et un « Envoyer vers le Drive » de contrôle.
+5. Après reconstitution : un seul projet, un seul déploiement (règle d'or n°3), et un « Sauvegarder sur le Drive » de contrôle.
 
 > 💡 Réflexe de prévention : le fichier du projet vit dans le Drive — prévenez les gestionnaires qui font le ménage de ne jamais toucher au dossier `Apps Script`.
 
