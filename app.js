@@ -1648,8 +1648,16 @@
     // pour réduire les informations affichées en temps normal).
     const etatLien = document.getElementById('etatLien');
     const etatCle = document.getElementById('etatCle');
-    if (etatLien) etatLien.textContent = (ok && enLigneValidee) ? 'Liaison établie' : '';
-    if (etatCle) etatCle.textContent = (ok && enLigneValidee) ? 'Clé valide' : '';
+    if (etatLien) {
+      if (enLigneValidee) { etatLien.textContent = 'Liaison établie'; etatLien.style.color = '#1f7a4a'; }
+      else if (raisonKo === 'lien') { etatLien.textContent = 'Lien problématique'; etatLien.style.color = '#a03030'; }
+      else { etatLien.textContent = ''; }
+    }
+    if (etatCle) {
+      if (enLigneValidee) { etatCle.textContent = 'Clé valide'; etatCle.style.color = '#1f7a4a'; }
+      else if (raisonKo === 'cle') { etatCle.textContent = 'Clé non valide'; etatCle.style.color = '#a03030'; }
+      else { etatCle.textContent = ''; }
+    }
     // La configuration reste repliée par défaut : on la déplie uniquement quand on veut configurer.
     if (!driveEtat) return;
     const envoi = state.params.driveDernierEnvoi ? ` Dernière sauvegarde effectuée le : ${new Date(state.params.driveDernierEnvoi).toLocaleString('fr-FR')}.` : '';
@@ -1717,21 +1725,22 @@
   const btnValiderLien = document.getElementById('btnValiderLien');
   if (btnValiderLien) btnValiderLien.addEventListener('click', async () => {
     state.params.driveUrl = driveUrlInput.value.trim(); save();
-    if (!state.params.driveUrl) { showConfirm('Collez d\u2019abord l\u2019adresse du script dans le champ ci-dessus.', { infoOnly: true, title: 'Lien manquant', icon: 'info-circle' }); return; }
+    if (!state.params.driveUrl) { enLigneValidee = false; raisonKo = ''; afficherEtat(); return; }
+    enLigneValidee = false; raisonKo = '';
+    driveEtat.style.color = '#2d4a60';
     driveEtat.textContent = '\u23f3 Test du lien\u2026';
     try {
       const r = await fetch(state.params.driveUrl);
       const t = await r.text();
       let res = null; try { res = JSON.parse(t); } catch (e) {}
       if (res && res.ok) {
-        showConfirm('Le script r\u00e9pond bien \u00e0 cette adresse.', { infoOnly: true, title: 'Liaison \u00e9tablie', icon: 'check-circle' });
         if (state.params.driveCle) await testerEnLigne(); else afficherEtat();
       } else {
-        showConfirm('Le script ne r\u00e9pond pas correctement \u00e0 cette adresse. V\u00e9rifiez l\u2019URL : elle doit se terminer par /exec.', { infoOnly: true, title: 'Lien du script probl\u00e9matique', icon: 'times-circle' });
+        raisonKo = 'lien';
         afficherEtat();
       }
     } catch (err) {
-      showConfirm('Le script ne r\u00e9pond pas \u00e0 cette adresse. V\u00e9rifiez l\u2019URL (elle doit se terminer par /exec) et votre connexion.', { infoOnly: true, title: 'Lien du script probl\u00e9matique', icon: 'times-circle' });
+      raisonKo = 'lien';
       afficherEtat();
     }
   });
@@ -1740,12 +1749,8 @@
   const btnValiderCle = document.getElementById('btnValiderCle');
   if (btnValiderCle) btnValiderCle.addEventListener('click', async () => {
     state.params.driveCle = driveCleInput.value.trim(); save();
-    if (!state.params.driveCle) { showConfirm('Collez d\u2019abord la cl\u00e9 secr\u00e8te dans le champ ci-dessus.', { infoOnly: true, title: 'Cl\u00e9 manquante', icon: 'info-circle' }); return; }
-    if (!state.params.driveUrl) { showConfirm('Renseignez d\u2019abord le lien du script, puis validez-le.', { infoOnly: true, title: 'Lien manquant', icon: 'info-circle' }); return; }
-    const resultat = await testerEnLigne();
-    if (resultat === 'ok') showConfirm('La cl\u00e9 est correcte : la sauvegarde en ligne est pr\u00eate.', { infoOnly: true, title: 'Cl\u00e9 secr\u00e8te enregistr\u00e9e', icon: 'check-circle' });
-    else if (resultat === 'cle') showConfirm('La cl\u00e9 saisie ne correspond pas \u00e0 celle du script (Propri\u00e9t\u00e9s du script \u2192 CLE). V\u00e9rifiez-la et validez \u00e0 nouveau.', { infoOnly: true, title: 'Cl\u00e9 non valide', icon: 'times-circle' });
-    else if (resultat === 'lien') showConfirm('Le script ne r\u00e9pond pas : impossible de tester la cl\u00e9. V\u00e9rifiez d\u2019abord le lien du script.', { infoOnly: true, title: 'Lien du script probl\u00e9matique', icon: 'times-circle' });
+    if (!state.params.driveCle || !state.params.driveUrl) { enLigneValidee = false; raisonKo = ''; afficherEtat(); return; }
+    await testerEnLigne();  // les mentions à côté des boutons et le statut s'ajustent tout seuls
   });
 
   async function driveAppeler(action, extra) {
