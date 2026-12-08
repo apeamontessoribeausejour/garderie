@@ -1041,6 +1041,8 @@
   const creationPrenom = document.getElementById('creationPrenom'); 
   const creationTypeWrap = document.getElementById('creationTypeWrap'); 
   const creationType = document.getElementById('creationType'); 
+  const creationContact = document.getElementById('creationContact');
+  const creationEmail = document.getElementById('creationEmail');
   const creationErreur = document.getElementById('creationErreur');
 
   function getCreationStatut() { 
@@ -1056,6 +1058,8 @@
     if (!modalCreation) return; 
     creationNom.value = ''; 
     creationPrenom.value = ''; 
+    if (creationContact) creationContact.value = '';
+    if (creationEmail) creationEmail.value = '';
     document.querySelector('input[name="creationStatut"][value="inscrit"]').checked = true; 
     creationType.value = 'matin_soir'; 
     if (creationErreur) creationErreur.style.display = 'none'; 
@@ -1100,7 +1104,9 @@
         } 
         return; 
       }
-      const nouvel = { id: genId(), nom, prenom, statut, inscription }; 
+      const nouvel = { id: genId(), nom, prenom, statut, inscription,
+        contact: creationContact ? chiffresTel(creationContact.value).slice(0, 10) : '',
+        email: creationEmail ? creationEmail.value.trim() : '' }; 
       state.enfants.push(nouvel); 
       save(); 
       fermerCreation();
@@ -2199,7 +2205,9 @@
     });
   }
   if (btnMessageMailDefaut) {
-    btnMessageMailDefaut.addEventListener('click', () => {
+    btnMessageMailDefaut.addEventListener('click', async () => {
+      const okRestaure = await showConfirm('Remplacer votre message actuel par le message d’origine ?\n\nVotre version personnalisée sera perdue.');
+      if (!okRestaure) return;
       state.params.messageMail = '';
       save();
       if (messageMailInput) messageMailInput.value = TEXTE_MAIL;
