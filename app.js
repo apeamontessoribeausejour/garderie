@@ -286,6 +286,17 @@
     majBoutonTraite();
   }
 
+  // ===== MAIL GMAIL PRÉ-RÉDIGÉ (POINTAGE) =====
+  // Message proposé au responsable ; la capture d'écran du pointage (JPG) est à joindre
+  // manuellement : une URL de mail ne peut pas transporter de pièce jointe.
+  const TEXTE_MAIL = "Cher parent, bonjour.\n\nJe suis le responsable de la garderie.\n\nComme vous le savez sans doute, les fiches de présences me permettent d'assurer le suivi en garderie.\nVous trouverez ci-joint les dates de présence et les montants associés à régler à l'association APEAMR.\nJ'espère que le règlement ne nécessitera pas de relance de ma part.\n\nPour rappel je suis bénévole et je compte vivement sur votre collaboration bienveillante afin d'éviter toute relance de ma part.\n\nEn vous remerciant chaleureusement.";
+
+  function lienGmail(email, nomMois, annee) {
+    const sujet = 'Garderie APEAMR — présences et règlement (' + nomMois + ' ' + annee + ')';
+    return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(email) +
+      '&su=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(TEXTE_MAIL);
+  }
+
   function renderFacturation() {
     if (!facturationContent) return;
     const moisData = state.facturation[moisActif] || {};
@@ -332,12 +343,16 @@
       const telPointage = enfant.contact
         ? `<a class="pointage-tel" href="tel:${chiffresTel(enfant.contact)}" title="Appeler le responsable légal"><i class="fas fa-phone-alt"></i> ${formaterTel(enfant.contact)}</a>`
         : '';
+      const mailPointage = enfant.email
+        ? `<a class="pointage-mail" target="_blank" rel="noopener" href="${lienGmail(enfant.email, nomMois, annee)}" title="Ouvrir un mail pré-rédigé dans Gmail (pensez à joindre la capture téléchargée)"><i class="fas fa-envelope"></i> Mail</a>`
+        : '';
       header.innerHTML = `
         <div class="enfant-info">
           <span class="enfant-name">${nomComplet(enfant)}</span>
           <span class="badge ${badgeClass}">${badgeLabel}</span>
           ${badgeInscr}
           ${telPointage}
+          ${mailPointage}
         </div>
         
         <div class="enfant-montant">
@@ -354,7 +369,7 @@
 
       const entete = document.createElement('div');
       entete.className = 'ligne-entete';
-      entete.innerHTML = `<span></span><span>Date</span><span>Présence</span><span>Retard</span><span title="Écart possible entre la fiche papier et le pointage">À vérifier</span><span style="text-align:right; padding-right:.3rem;">Tarif</span><span></span>`;
+      entete.innerHTML = `<span></span><span>Date</span><span>Présence</span><span>Retard</span><span style="text-align:right; padding-right:.3rem;">Tarif</span><span></span>`;
       lignesWrap.appendChild(entete);
 
       if (item.lignes.length === 0) {
@@ -448,22 +463,6 @@
         quartWrap.appendChild(btnUp);
         row.appendChild(quartWrap);
 
-        // À vérifier : case pour matérialiser un écart possible entre la fiche papier
-        // et le pointage (heure de départ contestable), à clarifier avec la surveillante.
-        const douteWrap = document.createElement('div');
-        douteWrap.className = 'doute-case';
-        const chkDoute = document.createElement('input');
-        chkDoute.type = 'checkbox';
-        chkDoute.checked = !!ligne.doute;
-        chkDoute.title = 'À vérifier : écart possible entre la fiche papier et le pointage';
-        chkDoute.addEventListener('change', e => {
-          ligne.doute = e.target.checked || false;
-          row.classList.toggle('en-doute', ligne.doute);
-          save();
-        });
-        douteWrap.appendChild(chkDoute);
-        row.appendChild(douteWrap);
-        if (ligne.doute) row.classList.add('en-doute');
 
         // Tarif
         const tarifEl = document.createElement('div');
@@ -1347,7 +1346,7 @@
 
     for (let idx = start; idx < lignesValides.length; idx++) {
       const { l, i } = lignesValides[idx];
-      let statut = null, inscription = '', raison = '', contact = '', col3 = '', col4 = '', nom = '', prenom = '';
+      let statut = null, inscription = '', raison = '', contact = '', email = '', col3 = '', col4 = '', nom = '', prenom = '';
 
       if (carteCols) {
         // FORMAT C : fichier complet de l'école
@@ -1358,6 +1357,7 @@
         nom = (carteCols.nom >= 0 ? cells[carteCols.nom] : '') || '';
         prenom = (carteCols.prenom >= 0 ? cells[carteCols.prenom] : '') || '';
         contact = carteCols.tel1 >= 0 ? chiffresTel(cells[carteCols.tel1]).slice(0, 10) : '';
+        email = (cells.map(c => String(c || '').trim()).find(c => c.includes('@')) || ''); // colonne contenant une adresse mail (tous libellés)
         const matinOk = carteCols.matin >= 0 ? verite(cells[carteCols.matin]) : false;
         const soirOk = carteCols.soir >= 0 ? verite(cells[carteCols.soir]) : false;
         if (matinOk && soirOk) inscription = 'matin_soir';
@@ -1373,6 +1373,7 @@
         col3 = cells[2] || ''; 
         col4 = cells[3] || '';
         contact = chiffresTel(cells[4] || '').slice(0, 10); // colonne facultative Contact
+        email = (cells.map(c => String(c || '').trim()).find(c => c.includes('@')) || '');
       if (estStatutExplicite(col3)) {
         formatDetecte = formatDetecte || 'B';
         statut = normaliserStatutExplicite(col3);
@@ -1397,7 +1398,7 @@
         const k = (nom + '|' + prenom).trim().toLowerCase(); 
         if (existants.has(k)) { etat = 'dup'; raison = 'Déjà existant'; } 
       }
-      traitees.push({ index: i + 1, nom, prenom, statut: statut || 'inscrit', inscription: inscription || '', contact: contact || '', col3Brut: col3, col4Brut: col4, etat, raison });
+      traitees.push({ index: i + 1, nom, prenom, statut: statut || 'inscrit', inscription: inscription || '', contact: contact || '', email: email || '', col3Brut: col3, col4Brut: col4, etat, raison });
     }
     importPreview = { lignes: traitees, colonnesDetectees, formatDetecte: formatDetecte || 'A' };
     afficherApercu();
@@ -1415,7 +1416,7 @@
     if (nNew + nDup > 0) html += `<label class="radio-line" style="border-top:1px solid #edf2f7; margin-top:.4rem; padding-top:.5rem;"><input type="checkbox" id="optRemplacerListe"> <strong>Remplacer la liste</strong> : supprimer aussi les enfants absents du fichier <span style="font-size:.72rem; color:#7a5e1c;">(pour la liste annuelle de l'école, quand elle fait foi)</span></label>`;
     html += `<div id="apercuExclus" style="color:#a05a00; font-size:.85rem; margin:.35rem 0 0; font-weight:600;"></div>`;
     const isC = formatDetecte === 'C';
-    html += `<table class="preview-table"><thead><tr><th>Imp.</th><th>Ligne</th><th>Nom</th><th>Prénom</th>${isC ? '' : '<th>Col. 3</th><th>Col. 4</th>'}<th>Contact</th><th>Statut</th><th>Type</th><th>État</th></tr></thead><tbody>`;
+    html += `<table class="preview-table"><thead><tr><th>Imp.</th><th>Ligne</th><th>Nom</th><th>Prénom</th>${isC ? '' : '<th>Col. 3</th><th>Col. 4</th>'}<th>Contact</th><th>Email</th><th>Statut</th><th>Type</th><th>État</th></tr></thead><tbody>`;
     lignes.forEach(l => {
       const tag = l.etat === 'new' ? '<span class="preview-tag new">Nouveau</span>' : l.etat === 'dup' ? '<span class="preview-tag dup">Doublon</span>' : `<span class="preview-tag err">Invalide</span> <span style="font-size:.72rem;color:#a52c2c;">${l.raison}</span>`;
       const cls = l.etat === 'err' ? 'invalid' : l.etat === 'dup' ? 'duplicate' : '';
@@ -1423,7 +1424,7 @@
       const typeLabel = l.statut === 'non_inscrit' ? '—' : ({ matin: 'Matin', soir: 'Soir', matin_soir: 'Matin+Soir' }[l.inscription] || '—');
       const cellulesBrutes = isC ? '' : `<td style="font-size:.75rem;color:#6f8698;">${escapeHtml(l.col3Brut)}</td><td style="font-size:.75rem;color:#6f8698;">${escapeHtml(l.col4Brut) || '—'}</td>`;
       const caseImport = l.etat === 'err' ? `<td style="text-align:center;color:#a52c2c;">—</td>` : `<td style="text-align:center;"><input type="checkbox" class="import-incl" data-index="${l.index}" checked title="Décochez pour ne pas importer cet enfant"></td>`;
-      html += `<tr class="${cls}">${caseImport}<td>${l.index}</td><td>${escapeHtml(l.nom)}</td><td>${escapeHtml(l.prenom)}</td>${cellulesBrutes}<td style="font-size:.78rem;">${escapeHtml(formaterTel(l.contact)) || '—'}</td><td>${statutLabel}</td><td>${typeLabel}</td><td>${tag}</td></tr>`;
+      html += `<tr class="${cls}">${caseImport}<td>${l.index}</td><td>${escapeHtml(l.nom)}</td><td>${escapeHtml(l.prenom)}</td>${cellulesBrutes}<td style="font-size:.78rem;">${escapeHtml(formaterTel(l.contact)) || '—'}</td><td style="font-size:.72rem;">${escapeHtml(l.email) || '—'}</td><td>${statutLabel}</td><td>${typeLabel}</td><td>${tag}</td></tr>`;
     });
     html += `</tbody></table>`; 
     previewZone.innerHTML = html;
@@ -1467,13 +1468,17 @@
         if (l.etat === 'err') { ignores++; return; }
         if (exclusSet.has(String(l.index))) { exclus++; return; }
         if (l.etat === 'new') { 
-          state.enfants.push({ id: genId(), nom: l.nom, prenom: l.prenom, statut: l.statut, inscription: l.statut === 'inscrit' ? (l.inscription || 'matin_soir') : '', contact: l.contact || '' }); 
+          state.enfants.push({ id: genId(), nom: l.nom, prenom: l.prenom, statut: l.statut, inscription: l.statut === 'inscrit' ? (l.inscription || 'matin_soir') : '', contact: l.contact || '', email: l.email || '' }); 
           ajoutes++; 
         }
         else if (l.etat === 'dup' && mode === 'contacts') { 
           const k = (l.nom + '|' + l.prenom).trim().toLowerCase(); 
           const existant = state.enfants.find(e => keyEnfant(e) === k); 
-          if (existant && l.contact) { existant.contact = l.contact; contactsMajs++; } 
+          if (existant && (l.contact || l.email)) {
+            if (l.contact) existant.contact = l.contact;
+            if (l.email) existant.email = l.email;
+            contactsMajs++;
+          } 
         }
         else if (l.etat === 'dup' && mode === 'maj') { 
           const k = (l.nom + '|' + l.prenom).trim().toLowerCase(); 
@@ -1482,6 +1487,7 @@
             existant.statut = l.statut; 
             existant.inscription = l.statut === 'inscrit' ? (l.inscription || 'matin_soir') : ''; 
             if (l.contact) existant.contact = l.contact; 
+            if (l.email) existant.email = l.email; 
             majs++; 
           } 
         }
