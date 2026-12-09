@@ -1128,6 +1128,7 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
   border: 1px solid #cfdde8;
   background: #f4f9fe;
 }
+.tarif-label { font-weight: 700; color: #1b4a6b; font-size: .95rem; }
 .tarif-ligne .param-input { width: 100px; }
 .tarif-ligne .param-input.input-large { width: 130px; }
 .tarif-ligne .param-input:focus,
