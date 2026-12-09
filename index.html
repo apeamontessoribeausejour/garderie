@@ -6,7 +6,7 @@
 <title>Logiciel de garderie</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-<link rel="stylesheet" href="styles.css?v=19">
+<link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
 <div class="app-container no-print">
@@ -18,7 +18,7 @@
   </header>
 
   <div class="tabs">
-    <button class="tab-btn active" data-tab="tarification"><i class="fas fa-sliders-h"></i> Configuration</button>
+    <button class="tab-btn active" data-tab="tarification"><i class="fas fa-home"></i> Accueil</button>
     <button class="tab-btn" data-tab="enfants"><i class="fas fa-users"></i> Inscription</button>
     <button class="tab-btn" data-tab="impression"><i class="fas fa-print"></i> Impression</button>
     <button class="tab-btn" data-tab="facturation"><i class="fas fa-clipboard-check"></i> Suivi</button>
@@ -111,22 +111,19 @@
   <!-- ================= TARIFICATION ================= -->
   <div id="panneau-tarification" class="panneau active">
     <div class="card">
-      <h2 style="font-size:1.3rem; font-weight:600; color:#1a2e3f; margin-bottom:1rem;"><i class="fas fa-sliders-h" style="color:#2c6e9c;"></i> Configuration</h2>
+      <h2 style="font-size:1.3rem; font-weight:600; color:#1a2e3f; margin-bottom:1rem;"><i class="fas fa-home" style="color:#2c6e9c;"></i> Accueil</h2>
 
       <div class="sous-tabs" style="margin-bottom:1rem;">
-        <button class="conf-tab active" data-conf="fonctionnement"><i class="fas fa-cogs"></i> Fonctionnement</button>
-        <button class="conf-tab" data-conf="tarifs"><i class="fas fa-tags"></i> Tarifs</button>
+        <button class="conf-tab active" data-conf="inscrits"><i class="fas fa-child"></i> Inscrits</button>
+        <button class="conf-tab" data-conf="noninscrits"><i class="fas fa-user-clock"></i> Non inscrit</button>
+        <button class="conf-tab" data-conf="retards"><i class="fas fa-clock"></i> Retards</button>
         <button class="conf-tab" data-conf="mails"><i class="fas fa-envelope"></i> Mails</button>
       </div>
 
-      <div class="conf-panneau active" id="conf-fonctionnement">
-        <p class="tarif-intro">Le coût de fonctionnement de la garderie : le total à couvrir sur l'année et la durée de facturation. Ces deux réglages servent de base au calcul des mensualités (onglet Services).</p>
+      <div class="conf-panneau active" id="conf-inscrits">
+        <p class="tarif-intro">Le coût de fonctionnement de la garderie : le total à couvrir sur l'année et la durée de facturation. Ces deux réglages servent de base au calcul des mensualités ci-dessous.</p>
         <div class="tarif-ligne"><label for="tarifCoutAnnuel">Coût annuel de la garderie</label><input type="number" id="tarifCoutAnnuel" class="param-input input-large" value="6500" step="50"><span class="tarif-unite">€ / an</span></div>
         <div class="tarif-ligne"><label for="tarifNbMois">Nombre de mois de garderie</label><input type="number" id="tarifNbMois" class="param-input" value="11" step="1"><span class="tarif-unite">mois</span></div>
-      </div>
-
-      <div class="conf-panneau" id="conf-tarifs">
-        <p class="tarif-intro">Ces tarifs sont calculés à partir du coût annuel : <strong id="tarifRappelBase">—</strong> répartis sur <strong id="tarifRappelMois">—</strong> mois (modifiable dans Fonctionnement).</p>
         <h3 class="tarif-groupe-titre"><i class="fas fa-child"></i> Tarifs des inscrits</h3>
         <p class="tarif-intro">Le coût annuel est partagé entre toutes les inscriptions : chaque service demandé compte pour une part. Vous voyez ici le résultat du calcul, en un coup d'œil.</p>
         <div class="tarif-services">
@@ -145,15 +142,21 @@
         <span id="tarifFormule" style="display:none"></span>
         <span id="tarifAnneeSimpleFormule" style="display:none"></span>
         <span id="tarifAnneeDoubleFormule" style="display:none"></span>
+      </div>
 
-        <div class="tarif-carte" style="margin-top:1rem;">
+      <div class="conf-panneau" id="conf-noninscrits">
+        <p class="tarif-intro">Le prix d'un passage pour un enfant non inscrit à la garderie, et la comparaison avec l'inscription au forfait.</p>
+        <div class="tarif-carte" style="margin-top:.6rem;">
           <span class="tarif-carte-titre"><i class="fas fa-user-clock"></i> Tarifs non inscrits</span>
           <label for="prixOccasionnel">Prix d'un passage</label><input type="number" id="prixOccasionnel" class="param-input" value="10" step="1"><span class="tarif-unite">€</span>
           <button type="button" class="tarif-save" id="btnSauvegarderParams" title="Enregistrer ce prix"><i class="fas fa-check-circle"></i></button>
         </div>
         <div id="tarifComparaisonNonInscrit"></div>
+      </div>
 
-        <div class="tarif-carte">
+      <div class="conf-panneau" id="conf-retards">
+        <p class="tarif-intro">Le prix facturé par quart d'heure de retard.</p>
+        <div class="tarif-carte" style="margin-top:.6rem;">
           <span class="tarif-carte-titre"><i class="fas fa-clock"></i> Retards</span>
           <label for="prixQuart">Prix du quart d'heure</label><input type="number" id="prixQuart" class="param-input" value="10" step="1"><span class="tarif-unite">€</span>
           <button type="button" class="tarif-save" id="btnSauvegarderParamsRetards" title="Enregistrer ce prix"><i class="fas fa-check-circle"></i></button>
@@ -343,6 +346,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!-- Script principal -->
-<script src="app.js?v=31"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>

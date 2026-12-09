@@ -268,7 +268,7 @@
   // ===== MAIL GMAIL PRÉ-RÉDIGÉ (POINTAGE) =====
   // Message proposé au responsable ; la capture d'écran du suivi (JPG) est à joindre
   // manuellement : une URL de mail ne peut pas transporter de pièce jointe.
-  const TEXTE_MAIL = "Cher parent, bonjour.\n\nJe suis le responsable de la garderie.\n\nComme vous le savez sans doute, les fiches de présence me permettent d'assurer le suivi en garderie.\nVous trouverez ci-joint les dates de présence et les montants associés à régler à l'association APEAMR.\nJ'espère que le règlement ne nécessitera pas de relance de ma part.\n\nPour rappel je suis bénévole et je compte vivement sur votre collaboration bienveillante afin d'éviter toute relance de ma part.\n\nEn vous remerciant chaleureusement.";
+  const TEXTE_MAIL = "Cher parent.\n\nJe suis le responsable de la garderie et comme vous le savez sans doute, les fiches de présence me permettent d'assurer le suivi en garderie.\n\nVous trouverez ci-joint les dates de présence et les montants associés à régler à l'association APEAMR.\n\nPour rappel je suis bénévole et je compte vivement sur votre collaboration bienveillante afin d'éviter toute relance de ma part.\n\nEn vous remerciant chaleureusement.";
 
   function texteMailActuel() {
     const perso = (state.params.messageMail || '').trim();
@@ -991,8 +991,6 @@
     if (document.getElementById('tarifSrvMatin')) document.getElementById('tarifSrvMatin').textContent = srvMatin;
     if (document.getElementById('tarifSrvSoir')) document.getElementById('tarifSrvSoir').textContent = srvSoir;
     if (document.getElementById('tarifEquiv')) document.getElementById('tarifEquiv').textContent = equiv;
-    if (document.getElementById('tarifRappelBase')) document.getElementById('tarifRappelBase').textContent = euro(parseFloat(tarifCoutAnnuel.value) || 0);
-    if (document.getElementById('tarifRappelMois')) document.getElementById('tarifRappelMois').textContent = tarifNbMois.value;
     
     const coutAnnuel = parseFloat(tarifCoutAnnuel.value) || 0; 
     const nbMois = parseInt(tarifNbMois.value) || 1;

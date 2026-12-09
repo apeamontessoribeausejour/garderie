@@ -1019,9 +1019,9 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 
 /* ===== RAFFINEMENTS 8 : onglets de sauvegarde (locale / en ligne) ===== */
 /* Onglets compacts (les deux occupent environ les 2/3 de la largeur, même taille), aérés du titre */
-.sauv-tabs { display:flex; gap:.45rem; margin:.55rem 0 .85rem; }
-.sauv-tab { flex:1 1 32%; max-width:32%; border:1px solid #c5d7e4; background:#f4f9fc; color:#2d4a60; border-radius:8px; padding:.5rem .4rem; font-size:.85rem; font-weight:600; cursor:pointer; }
-.sauv-tab.active { background:#2c6e9c; color:#fff; border-color:#2c6e9c; }
+.sauv-tabs { display:flex; gap:.4rem; margin:.55rem 0 .85rem; background:#f4f7fc; padding:.35rem; border-radius:40px; width:66%; max-width:440px; }
+.sauv-tab { flex:1; border:none; background:transparent; color:#5f7484; border-radius:30px; padding:.5rem .4rem; font-size:.85rem; font-weight:500; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:.4rem; white-space:nowrap; }
+.sauv-tab.active { background:#2c6e9c; color:#fff; font-weight:600; }
 /* Rattachement visuel : le contenu du panneau est décalé et relié à son onglet par un filet */
 .sauv-panneau { border-left:3px solid #cfe2ef; padding:.1rem 0 .1rem .85rem; margin-top:.3rem; }
 
@@ -1092,7 +1092,7 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 
 /* ===== RAFFINEMENTS 16 : onglet Configuration, mois en attente, case Suivi effectué ===== */
 .conf-tab { background: transparent; border: none; padding: .5rem 1.1rem; border-radius: 30px; font-size: .88rem; font-weight: 500; color: #5f7484; cursor: pointer; display: flex; align-items: center; gap: .4rem; }
-.conf-tab.active { background: white; color: #1b4a6b; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.conf-tab.active { background: #2c6e9c; color: #fff; font-weight: 600; box-shadow: 0 2px 8px rgba(44,110,156,.35); }
 .conf-panneau { display: none; }
 .conf-panneau.active { display: block; animation: fadeIn .25s ease; }
 .mois-btn.attente {
