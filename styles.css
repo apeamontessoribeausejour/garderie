@@ -1102,6 +1102,9 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 .mois-btn.attente i { color: #a0561e; }
 .mois-btn.attente.active { background: #2c6e9c; border-color: #2c6e9c; color: white; }
 .mois-btn.attente.active i { color: white; }
-.suivi-case { display: inline-flex; align-items: center; gap: .3rem; font-size: .75rem; color: #5f7484; cursor: pointer; background: #f4f7fc; border-radius: 14px; padding: .18rem .6rem; user-select: none; }
-.suivi-case input { accent-color: #1e7d45; cursor: pointer; margin: 0; }
-.suivi-case:has(input:checked) { background: #e3f4ea; color: #1f7a4a; font-weight: 600; }
+/* (styles .suivi-case supprimés : la case par enfant a laissé place au bouton « Suivi effectué » dans la barre d’actions) */
+
+/* ================= RAFFINEMENTS 17 ================= */
+/* Configuration : titre de groupe dans le sous-onglet Tarifs */
+.tarif-groupe-titre { font-size: 1rem; font-weight: 600; color: #1b4a6b; margin: 1.1rem 0 .35rem; display: flex; align-items: center; gap: .45rem; }
+.tarif-groupe-titre i { color: #2c6e9c; }

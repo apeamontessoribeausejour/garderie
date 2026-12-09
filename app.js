@@ -301,6 +301,7 @@
     if (enfantIds.length === 0) {
       facturationContent.innerHTML = `<div class="empty-state"><i class="fas fa-inbox"></i>Aucun enfant enregistré pour ${nomMois} ${annee}.<br>Cliquez sur « Ajouter un enfant au mois » pour commencer.</div>`;
       if (totalMoisSpan) totalMoisSpan.textContent = euro(0);
+      majBoutonSuivi();
       return;
     }
 
@@ -337,7 +338,6 @@
           ${badgeInscr}
           ${telPointage}
           ${mailPointage}
-          <label class="suivi-case" title="Cochez quand le mail de suivi est envoyé à cette famille"><input type="checkbox" class="check-suivi" data-id="${enfantId}"${item.suiviEffectue ? ' checked' : ''}> Suivi effectué</label>
         </div>
         
         <div class="enfant-montant${item.paye ? ' paye' : ''}" data-paye-toggle="${enfantId}" title="${item.paye ? 'Paiement reçu — cliquez pour annuler' : 'Cliquez ici quand le paiement est reçu : la zone passe en vert, idéale pour une capture-preuve'}">
@@ -547,24 +547,6 @@
       facturationContent.appendChild(group);
     });
 
-    facturationContent.querySelectorAll('.check-suivi').forEach(cb => {
-      cb.addEventListener('change', () => {
-        const enfantId = cb.dataset.id;
-        const mois = state.facturation[moisActif][enfantId];
-        if (!mois) return;
-        mois.suiviEffectue = cb.checked;
-        save();
-        const ids = Object.keys(state.facturation[moisActif]);
-        const toutesCochees = ids.length > 0 && ids.every(id => state.facturation[moisActif][id].suiviEffectue);
-        if (toutesCochees && !moisTraites.includes(moisActif)) {
-          moisTraites.push(moisActif);
-          localStorage.setItem('garderie_mois_traites', JSON.stringify(moisTraites));
-          showConfirm("Le suivi de toutes les familles est effectué : le mois passe en orange (vous attendez les paiements).\n\nAu prochain démarrage, l'application se positionnera d'elle-même sur le mois suivant. N'oubliez pas la sauvegarde JSON dans l'onglet Données.", { infoOnly: true, title: 'Suivi effectué', icon: 'hourglass-half' });
-        }
-        renderMois();
-      });
-    });
-
     facturationContent.querySelectorAll('[data-paye-toggle]').forEach(zone => {
       zone.addEventListener('click', e => {
         if (e.target.closest('.btn-capture')) return;
@@ -600,6 +582,46 @@
     });
 
     majTotaux();
+    majBoutonSuivi();
+  }
+
+  function majBoutonSuivi() {
+    const btn = document.getElementById('btnSuiviEffectue');
+    if (!btn) return;
+    const entrees = state.facturation[moisActif] || {};
+    const ids = Object.keys(entrees);
+    const toutSuivi = ids.length > 0 && ids.every(id => entrees[id].suiviEffectue);
+    if (toutSuivi) {
+      btn.innerHTML = '<i class="fas fa-check"></i> Suivi effectué';
+      btn.className = 'btn btn-ghost';
+      btn.title = 'Le suivi de toutes les familles est fait — cliquez pour annuler';
+    } else {
+      btn.innerHTML = '<i class="fas fa-hourglass-half"></i> Suivi effectué';
+      btn.className = 'btn btn-primary';
+      btn.title = 'Marquer d\'un coup le suivi de toutes les familles du mois';
+    }
+  }
+
+  function toggleSuiviMois() {
+    const entrees = state.facturation[moisActif] || {};
+    const ids = Object.keys(entrees);
+    if (ids.length === 0) return;
+    const toutSuivi = ids.every(id => entrees[id].suiviEffectue);
+    ids.forEach(id => { entrees[id].suiviEffectue = !toutSuivi; });
+    save();
+    if (toutSuivi) {
+      // Annulation : le mois n'est plus considéré comme traité
+      if (moisTraites.includes(moisActif)) {
+        moisTraites = moisTraites.filter(m => m !== moisActif);
+        localStorage.setItem('garderie_mois_traites', JSON.stringify(moisTraites));
+      }
+    } else if (!moisTraites.includes(moisActif)) {
+      moisTraites.push(moisActif);
+      localStorage.setItem('garderie_mois_traites', JSON.stringify(moisTraites));
+      showConfirm("Le suivi de toutes les familles est effectué : le mois passe en orange (vous attendez les paiements).\n\nAu prochain démarrage, l'application se positionnera d'elle-même sur le mois suivant. N'oubliez pas la sauvegarde JSON dans l'onglet Données.", { infoOnly: true, title: 'Suivi effectué', icon: 'hourglass-half' });
+    }
+    renderFacturation();
+    renderMois();
   }
 
   function majTotaux() { 
@@ -970,6 +992,8 @@
     if (document.getElementById('tarifSrvMatin')) document.getElementById('tarifSrvMatin').textContent = srvMatin;
     if (document.getElementById('tarifSrvSoir')) document.getElementById('tarifSrvSoir').textContent = srvSoir;
     if (document.getElementById('tarifEquiv')) document.getElementById('tarifEquiv').textContent = equiv;
+    if (document.getElementById('tarifRappelBase')) document.getElementById('tarifRappelBase').textContent = euro(parseFloat(tarifCoutAnnuel.value) || 0);
+    if (document.getElementById('tarifRappelMois')) document.getElementById('tarifRappelMois').textContent = tarifNbMois.value;
     
     const coutAnnuel = parseFloat(tarifCoutAnnuel.value) || 0; 
     const nbMois = parseInt(tarifNbMois.value) || 1;
@@ -1204,6 +1228,9 @@
   
   const btnAjouterEnfantMois = document.getElementById('btnAjouterEnfantMois'); 
   if (btnAjouterEnfantMois) btnAjouterEnfantMois.addEventListener('click', ouvrirRecherche);
+
+  const btnSuiviEffectue = document.getElementById('btnSuiviEffectue');
+  if (btnSuiviEffectue) btnSuiviEffectue.addEventListener('click', toggleSuiviMois);
 
   /* ============================================================
      IMPORT / EXPORT CSV
