@@ -270,15 +270,24 @@
   // manuellement : une URL de mail ne peut pas transporter de pièce jointe.
   const TEXTE_MAIL = "Cher parent.\n\nJe suis le responsable de la garderie et comme vous le savez sans doute, les fiches de présence me permettent d'assurer le suivi en garderie.\n\nVous trouverez ci-joint les dates de présence et les montants associés à régler à l'association APEAMR.\n\nPour rappel je suis bénévole et je compte vivement sur votre collaboration bienveillante afin d'éviter toute relance de ma part.\n\nEn vous remerciant chaleureusement.";
 
+  const TEXTE_RECU = "Cher parent.\n\nNous avons bien reçu votre règlement de la garderie. Vous trouverez ci-joint la capture du mois concerné (mention « Paiement reçu »).\n\nJe reste à votre disposition pour toute question.\n\nEn vous remerciant chaleureusement.";
+
+  function texteRecuActuel() {
+    const perso = (state.params.messageRecu || '').trim();
+    return perso || TEXTE_RECU;
+  }
+
   function texteMailActuel() {
     const perso = (state.params.messageMail || '').trim();
     return perso || TEXTE_MAIL;
   }
 
-  function lienGmail(email, nomMois, annee) {
-    const sujet = 'Garderie APEAMR — présences et règlement (' + nomMois + ' ' + annee + ')';
+  function lienGmail(email, nomMois, annee, recu) {
+    const sujet = recu
+      ? 'Garderie APEAMR — reçu de paiement (' + nomMois + ' ' + annee + ')'
+      : 'Garderie APEAMR — présences et règlement (' + nomMois + ' ' + annee + ')';
     return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(email) +
-      '&su=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(texteMailActuel());
+      '&su=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(recu ? texteRecuActuel() : texteMailActuel());
   }
 
   function renderFacturation() {
@@ -329,7 +338,7 @@
         ? `<a class="pointage-tel" href="tel:${chiffresTel(enfant.contact)}" title="Appeler le responsable légal au ${formaterTel(enfant.contact)}"><i class="fas fa-phone-alt"></i> Tel</a>`
         : '';
       const mailPointage = enfant.email
-        ? `<a class="pointage-mail" target="_blank" rel="noopener" href="${lienGmail(enfant.email, nomMois, annee)}" title="Ouvrir un mail pré-rédigé dans Gmail (pensez à joindre la capture téléchargée)"><i class="fas fa-envelope"></i> Mail</a>`
+        ? `<a class="pointage-mail" target="_blank" rel="noopener" href="${lienGmail(enfant.email, nomMois, annee, item.paye)}" title="${item.paye ? 'Reçu de paiement : ouvre un mail pré-rédigé dans Gmail (joignez la capture « Paiement reçu »)' : 'Ouvrir un mail pré-rédigé dans Gmail (pensez à joindre la capture téléchargée)'}"><i class="fas fa-envelope"></i> Mail</a>`
         : '';
       header.innerHTML = `
         <div class="enfant-info">
@@ -935,11 +944,13 @@
 
   document.querySelectorAll('.conf-tab').forEach(btn => {
     btn.addEventListener('click', () => {
+      const y = window.scrollY;
       document.querySelectorAll('.conf-tab').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       document.querySelectorAll('.conf-panneau').forEach(p => p.classList.remove('active'));
       const panneau = document.getElementById('conf-' + btn.dataset.conf);
       if (panneau) panneau.classList.add('active');
+      window.scrollTo(0, y);
     });
   });
 
@@ -1959,8 +1970,8 @@
   }
   const tabSauvLocale = document.getElementById('tabSauvLocale');
   const tabSauvEnLigne = document.getElementById('tabSauvEnLigne');
-  if (tabSauvLocale) tabSauvLocale.addEventListener('click', () => afficherOngletSauvegarde('locale'));
-  if (tabSauvEnLigne) tabSauvEnLigne.addEventListener('click', () => afficherOngletSauvegarde('ligne'));
+  if (tabSauvLocale) tabSauvLocale.addEventListener('click', () => { const y = window.scrollY; afficherOngletSauvegarde('locale'); window.scrollTo(0, y); });
+  if (tabSauvEnLigne) tabSauvEnLigne.addEventListener('click', () => { const y = window.scrollY; afficherOngletSauvegarde('ligne'); window.scrollTo(0, y); });
 
   // Au démarrage : on active le dernier onglet de sauvegarde utilisé (défaut : locale),
   // puis si une configuration est enregistrée, on la teste discrètement (lien ET clé).
@@ -2228,6 +2239,26 @@
       showConfirm('Le message d’origine a été restauré.', { infoOnly: true, title: 'Message restauré', icon: 'check-circle' });
     });
   }
+  const messageRecuInput = document.getElementById('messageRecu');
+  const btnMessageRecuDefaut = document.getElementById('btnMessageRecuDefaut');
+  if (messageRecuInput) {
+    messageRecuInput.value = texteRecuActuel();
+    messageRecuInput.addEventListener('input', () => {
+      state.params.messageRecu = messageRecuInput.value.trim() === TEXTE_RECU ? '' : messageRecuInput.value;
+      save();
+    });
+  }
+  if (btnMessageRecuDefaut) {
+    btnMessageRecuDefaut.addEventListener('click', async () => {
+      const okRestaure = await showConfirm('Remplacer votre message actuel par le message d’origine ?\n\nVotre version personnalisée sera perdue.');
+      if (!okRestaure) return;
+      state.params.messageRecu = '';
+      save();
+      if (messageRecuInput) messageRecuInput.value = TEXTE_RECU;
+      showConfirm('Le message d’origine a été restauré.', { infoOnly: true, title: 'Message restauré', icon: 'check-circle' });
+    });
+  }
+
   renderMois();
   renderFacturation();
   renderEnfants();

@@ -1021,7 +1021,7 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 /* Onglets compacts (les deux occupent environ les 2/3 de la largeur, même taille), aérés du titre */
 .sauv-tabs { display:flex; gap:.4rem; margin:.55rem 0 .85rem; background:#f4f7fc; padding:.35rem; border-radius:40px; width:66%; max-width:440px; }
 .sauv-tab { flex:1; border:none; background:transparent; color:#5f7484; border-radius:30px; padding:.5rem .4rem; font-size:.85rem; font-weight:500; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:.4rem; white-space:nowrap; }
-.sauv-tab.active { background:#2c6e9c; color:#fff; font-weight:600; }
+.sauv-tab.active { background:#7a2c6b; color:#fff; font-weight:600; }
 /* Rattachement visuel : le contenu du panneau est décalé et relié à son onglet par un filet */
 .sauv-panneau { border-left:3px solid #cfe2ef; padding:.1rem 0 .1rem .85rem; margin-top:.3rem; }
 
@@ -1104,6 +1104,11 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 .mois-btn.attente.active { background: #2c6e9c; border-color: #2c6e9c; color: white; }
 .mois-btn.attente.active i { color: white; }
 /* (styles .suivi-case supprimés : la case par enfant a laissé place au bouton « Suivi effectué » dans la barre d’actions) */
+
+/* ================= RAFFINEMENTS 18 ================= */
+/* Icone info-bulle a cote des titres de section */
+.info-bulle { color: #2c6e9c; cursor: help; margin-left: .35rem; font-size: .9em; }
+.info-bulle:hover { color: #1b4a6b; }
 
 /* ================= RAFFINEMENTS 17 ================= */
 /* Configuration : titre de groupe dans le sous-onglet Tarifs */

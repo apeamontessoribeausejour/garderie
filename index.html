@@ -6,7 +6,7 @@
 <title>Logiciel de garderie</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-<link rel="stylesheet" href="styles.css?v=20">
+<link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body>
 <div class="app-container no-print">
@@ -117,16 +117,13 @@
         <button class="conf-tab active" data-conf="inscrits"><i class="fas fa-child"></i> Inscrits</button>
         <button class="conf-tab" data-conf="noninscrits"><i class="fas fa-user-clock"></i> Non inscrit</button>
         <button class="conf-tab" data-conf="retards"><i class="fas fa-clock"></i> Retards</button>
-        <button class="conf-tab" data-conf="mails"><i class="fas fa-envelope"></i> Mails</button>
+        <button class="conf-tab" data-conf="paiements"><i class="fas fa-envelope"></i> Envoi des paiements</button>
+        <button class="conf-tab" data-conf="recus"><i class="fas fa-receipt"></i> Envoi des reçus</button>
       </div>
 
       <div class="conf-panneau active" id="conf-inscrits">
-        <p class="tarif-intro">Le coût de fonctionnement de la garderie : le total à couvrir sur l'année et la durée de facturation. Ces deux réglages servent de base au calcul des mensualités ci-dessous.</p>
-        <div class="tarif-ligne"><label for="tarifCoutAnnuel">Coût annuel de la garderie</label><input type="number" id="tarifCoutAnnuel" class="param-input input-large" value="6500" step="50"><span class="tarif-unite">€ / an</span></div>
-        <div class="tarif-ligne"><label for="tarifNbMois">Nombre de mois de garderie</label><input type="number" id="tarifNbMois" class="param-input" value="11" step="1"><span class="tarif-unite">mois</span></div>
-        <h3 class="tarif-groupe-titre"><i class="fas fa-child"></i> Tarifs des inscrits</h3>
-        <p class="tarif-intro">Le coût annuel est partagé entre toutes les inscriptions : chaque service demandé compte pour une part. Vous voyez ici le résultat du calcul, en un coup d'œil.</p>
-        <div class="tarif-services">
+        <div class="tarif-ligne"><label for="tarifCoutAnnuel">Coût de la garderie</label><input type="number" id="tarifCoutAnnuel" class="param-input input-large" value="6500" step="50"><span class="tarif-unite">€ / an</span><label for="tarifNbMois" style="min-width:auto; margin-left:1.4rem;">Nombre de mois</label><input type="number" id="tarifNbMois" class="param-input" value="11" step="1"><span class="tarif-unite">mois</span></div>
+        <div class="tarif-services" style="margin-top:.8rem;">
           <span class="badge matins"><i class="fas fa-sun"></i> Matin <strong id="tarifSrvMatin">0</strong></span>
           <span class="badge soirs"><i class="fas fa-moon"></i> Soir <strong id="tarifSrvSoir">0</strong></span>
           <span class="badge inscrit"><i class="fas fa-equals"></i> Total <strong id="tarifEquiv">0</strong></span>
@@ -145,9 +142,7 @@
       </div>
 
       <div class="conf-panneau" id="conf-noninscrits">
-        <p class="tarif-intro">Le prix d'un passage pour un enfant non inscrit à la garderie, et la comparaison avec l'inscription au forfait.</p>
-        <div class="tarif-carte" style="margin-top:.6rem;">
-          <span class="tarif-carte-titre"><i class="fas fa-user-clock"></i> Tarifs non inscrits</span>
+        <div class="tarif-carte" style="margin-top:.2rem;">
           <label for="prixOccasionnel">Prix d'un passage</label><input type="number" id="prixOccasionnel" class="param-input" value="10" step="1"><span class="tarif-unite">€</span>
           <button type="button" class="tarif-save" id="btnSauvegarderParams" title="Enregistrer ce prix"><i class="fas fa-check-circle"></i></button>
         </div>
@@ -155,24 +150,32 @@
       </div>
 
       <div class="conf-panneau" id="conf-retards">
-        <p class="tarif-intro">Le prix facturé par quart d'heure de retard.</p>
-        <div class="tarif-carte" style="margin-top:.6rem;">
-          <span class="tarif-carte-titre"><i class="fas fa-clock"></i> Retards</span>
-          <label for="prixQuart">Prix du quart d'heure</label><input type="number" id="prixQuart" class="param-input" value="10" step="1"><span class="tarif-unite">€</span>
+        <div class="tarif-carte" style="margin-top:.2rem;">
+          <input type="number" id="prixQuart" class="param-input" value="10" step="1"><span class="tarif-unite">€</span>
           <button type="button" class="tarif-save" id="btnSauvegarderParamsRetards" title="Enregistrer ce prix"><i class="fas fa-check-circle"></i></button>
         </div>
       </div>
 
-      <div class="conf-panneau" id="conf-mails">
+      <div class="conf-panneau" id="conf-paiements">
         <div class="donnees-section" style="margin-top:0;">
-          <h3 class="donnees-titre"><i class="fas fa-envelope"></i> Paramétrer l'envoi des mails aux parents</h3>
-          <p class="donnees-hint">Ce message est proposé dans l'onglet Suivi, à côté du téléphone de chaque enfant (bouton « Mail »). Le destinataire, le sujet et ce texte sont pré-remplis dans Gmail ; le mail reste modifiable avant l'envoi. La capture d'écran du suivi est à joindre manuellement.</p>
+          <h3 class="donnees-titre"><i class="fas fa-envelope"></i> Mail de paiement <i class="fas fa-info-circle info-bulle" title="Dans Suivi, vous verrez le bouton Mail qui permet l'ouverture de votre messagerie avec ce texte prérempli."></i></h3>
           <textarea id="messageMail" class="message-mail" spellcheck="true"></textarea>
           <div class="donnees-boutons">
             <button class="btn btn-light btn-petit" id="btnMessageMailDefaut"><i class="fas fa-rotate-left"></i> Restaurer le message d'origine</button>
           </div>
         </div>
       </div>
+
+      <div class="conf-panneau" id="conf-recus">
+        <div class="donnees-section" style="margin-top:0;">
+          <h3 class="donnees-titre"><i class="fas fa-receipt"></i> Mail de reçu <i class="fas fa-info-circle info-bulle" title="Dans Suivi, après un clic sur « Montant à régler » (qui devient « Paiement reçu »), le bouton Mail ouvre votre messagerie avec ce texte prérempli."></i></h3>
+          <textarea id="messageRecu" class="message-mail" spellcheck="true"></textarea>
+          <div class="donnees-boutons">
+            <button class="btn btn-light btn-petit" id="btnMessageRecuDefaut"><i class="fas fa-rotate-left"></i> Restaurer le message d'origine</button>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -346,6 +349,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!-- Script principal -->
-<script src="app.js?v=32"></script>
+<script src="app.js?v=33"></script>
 </body>
 </html>
