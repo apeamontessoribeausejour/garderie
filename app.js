@@ -596,7 +596,7 @@
       btn.className = 'btn btn-ghost';
       btn.title = 'Le suivi de toutes les familles est fait — cliquez pour annuler';
     } else {
-      btn.innerHTML = '<i class="fas fa-hourglass-half"></i> Suivi effectué';
+      btn.innerHTML = '<i class="far fa-circle"></i> Suivi à réaliser';
       btn.className = 'btn btn-primary';
       btn.title = 'Marquer d\'un coup le suivi de toutes les familles du mois';
     }
@@ -618,7 +618,6 @@
     } else if (!moisTraites.includes(moisActif)) {
       moisTraites.push(moisActif);
       localStorage.setItem('garderie_mois_traites', JSON.stringify(moisTraites));
-      showConfirm("Le suivi de toutes les familles est effectué : le mois passe en orange (vous attendez les paiements).\n\nAu prochain démarrage, l'application se positionnera d'elle-même sur le mois suivant. N'oubliez pas la sauvegarde JSON dans l'onglet Données.", { infoOnly: true, title: 'Suivi effectué', icon: 'hourglass-half' });
     }
     renderFacturation();
     renderMois();
