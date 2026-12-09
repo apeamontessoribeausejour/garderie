@@ -1118,3 +1118,4 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 /* ================= RAFFINEMENTS 19 ================= */
 /* Accueil : libellés des tarifs en gras (les champs restent discrets) */
 .tarif-label { font-weight: 700; color: #1b4a6b; font-size: .95rem; }
+.tarif-services .badge, .tarif-resultats .badge { font-size: .85rem; padding: .3rem .75rem; }
