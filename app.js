@@ -1934,7 +1934,7 @@
       state.params.driveDernierEnvoi = new Date().toISOString();
       save();
       enLigneValidee = true; raisonKo = ''; afficherEtat();
-      showConfirm(`Sauvegarde envoy\u00e9e vers le Drive (${state.enfants.length} enfant(s)).`, { infoOnly: true, title: 'Sauvegarde r\u00e9ussie', icon: 'check-circle' });
+      showConfirm(`Sauvegarde envoy\u00e9e vers le Drive.`, { infoOnly: true, title: 'Sauvegarde r\u00e9ussie', icon: 'check-circle' });
     } catch (err) {
       showConfirm(expliquerErreurDrive(err, null), { infoOnly: true, title: 'Lien du script probl\u00e9matique', icon: 'times-circle' });
     }
