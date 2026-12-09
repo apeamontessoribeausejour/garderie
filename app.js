@@ -1007,11 +1007,6 @@
     
     const resumeI = document.getElementById('resumeInscrits');
     if (resumeI) resumeI.textContent = equiv > 0 ? `1 service : ${euro(mensualite)} · 2 services : ${euro(mensualite * 2)} par mois` : 'à compléter';
-    const resumeN = document.getElementById('resumeNonInscrits');
-    if (resumeN) resumeN.textContent = euro(state.params.prixOccasionnel || 0) + ' le passage';
-    const resumeR = document.getElementById('resumeRetards');
-    if (resumeR) resumeR.textContent = euro(state.params.prixQuart || 0) + ' le quart d’heure';
-
     const comparaison = document.getElementById('tarifComparaisonNonInscrit');
     if (comparaison) {
       if (equiv === 0 || mensualite === 0) comparaison.innerHTML = '<div class="info-note">Renseignez le coût annuel pour activer la comparaison.</div>';
@@ -1040,9 +1035,9 @@
       prixOccasionnelInput.value = state.params.prixOccasionnel; 
       save(); renderFacturation(); renderTarification(); 
       const btn = document.getElementById('btnSauvegarderParams'); 
-      btn.innerHTML = '<i class="fas fa-check"></i>'; 
+      btn.classList.add('flash'); 
       btn.title = 'Enregistré !';
-      setTimeout(() => { btn.innerHTML = '<i class="fas fa-save"></i>'; btn.title = 'Enregistrer ce prix'; }, 1500);
+      setTimeout(() => { btn.classList.remove('flash'); btn.title = 'Enregistrer ce prix'; }, 1200);
     }); 
   }
   
@@ -1053,9 +1048,9 @@
       prixQuartInput.value = state.params.prixQuart; 
       save(); renderFacturation(); renderTarification(); 
       const btn = document.getElementById('btnSauvegarderParamsRetards'); 
-      btn.innerHTML = '<i class="fas fa-check"></i>'; 
+      btn.classList.add('flash'); 
       btn.title = 'Enregistré !';
-      setTimeout(() => { btn.innerHTML = '<i class="fas fa-save"></i>'; btn.title = 'Enregistrer ce prix'; }, 1500);
+      setTimeout(() => { btn.classList.remove('flash'); btn.title = 'Enregistrer ce prix'; }, 1200);
     }); 
   }
 

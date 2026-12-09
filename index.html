@@ -6,7 +6,7 @@
 <title>Logiciel de garderie</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 <div class="app-container no-print">
@@ -148,43 +148,44 @@
     <div class="card">
       <h2 style="font-size:1.3rem; font-weight:600; color:#1a2e3f; margin-bottom:.4rem;"><i class="fas fa-calculator" style="color:#2c6e9c;"></i> Coût de la garderie</h2>
       
-      <p class="tarif-intro">Trois réglages en menus dépliants : cliquez sur un titre pour l'ouvrir, recliquez pour le refermer.</p>
+      <p class="tarif-intro">Vos tarifs en un coup d'œil : cliquez sur « Tarifs inscrits » pour ouvrir le détail du calcul.</p>
 
       <details class="tarif-details" id="tarifDetailsInscrits">
         <summary><i class="fas fa-user-check"></i> Tarifs inscrits <span class="tarif-resume" id="resumeInscrits"></span></summary>
         <div class="tarif-corps">
           <p class="tarif-explication">Le coût annuel de la garderie est divisé en mensualités et partagé entre toutes les inscriptions : chaque service demandé compte pour une part.</p>
-          <div class="tarif-ligne"><label for="tarifCoutAnnuel">Coût annuel de la garderie</label><input type="number" id="tarifCoutAnnuel" class="param-input" value="6500" step="50"><span class="tarif-unite">€ / an</span></div>
-          <div class="tarif-ligne"><label for="tarifNbMois">Nombre de mois de garderie</label><input type="number" id="tarifNbMois" class="param-input" value="11" step="1"><span class="tarif-unite">mois</span></div>
-          <div class="tarif-ligne"><span>Services matin demandés</span><strong id="tarifSrvMatin">0</strong></div>
-          <div class="tarif-ligne"><span>Services soir demandés</span><strong id="tarifSrvSoir">0</strong></div>
-          <div class="tarif-ligne"><span>Total des services</span><strong id="tarifEquiv">0</strong></div>
-          <div class="tarif-ligne"><span>Mensualité pour 1 service</span><strong id="tarifMenSimple">—</strong></div>
-          <div class="tarif-ligne"><span>Mensualité pour 2 services</span><strong id="tarifMenDouble">—</strong></div>
-          <div class="tarif-ligne"><span>Total annuel pour 1 service</span><strong id="tarifAnneeSimple">—</strong></div>
-          <div class="tarif-ligne"><span>Total annuel pour 2 services</span><strong id="tarifAnneeDouble">—</strong></div>
+          <div class="tarif-ligne"><label for="tarifCoutAnnuel">Coût annuel de la garderie</label><input type="number" id="tarifCoutAnnuel" class="param-input input-large" value="6500" step="50"><span class="tarif-unite">€ / an</span><span class="tarif-sep"></span><label for="tarifNbMois">Nombre de mois</label><input type="number" id="tarifNbMois" class="param-input" value="11" step="1"><span class="tarif-unite">mois</span></div>
+          <div class="tarif-services">
+            <span class="badge matins"><i class="fas fa-sun"></i> Matin <strong id="tarifSrvMatin">0</strong></span>
+            <span class="badge soirs"><i class="fas fa-moon"></i> Soir <strong id="tarifSrvSoir">0</strong></span>
+            <span class="badge inscrit"><i class="fas fa-equals"></i> Total <strong id="tarifEquiv">0</strong></span>
+          </div>
+          <div class="tarif-resultats">
+            <span class="badge matins"><i class="fas fa-calendar-alt"></i> 1 service <strong id="tarifMenSimple">—</strong> / mois</span>
+            <span class="badge matinssoirs"><i class="fas fa-calendar-alt"></i> 2 services <strong id="tarifMenDouble">—</strong> / mois</span>
+          </div>
+          <div class="tarif-resultats">
+            <span class="badge matins"><i class="fas fa-piggy-bank"></i> 1 service <strong id="tarifAnneeSimple">—</strong> / an</span>
+            <span class="badge matinssoirs"><i class="fas fa-piggy-bank"></i> 2 services <strong id="tarifAnneeDouble">—</strong> / an</span>
+          </div>
           <span id="tarifFormule" style="display:none"></span>
           <span id="tarifAnneeSimpleFormule" style="display:none"></span>
           <span id="tarifAnneeDoubleFormule" style="display:none"></span>
         </div>
       </details>
 
-      <details class="tarif-details" id="tarifDetailsNonInscrits">
-        <summary><i class="fas fa-user-clock"></i> Tarifs non inscrits <span class="tarif-resume" id="resumeNonInscrits"></span></summary>
-        <div class="tarif-corps">
-          <p class="tarif-explication">Le prix d'une garderie occasionnelle : payé à chaque passage, sans engagement.</p>
-          <div class="tarif-ligne"><label for="prixOccasionnel">Prix d'un passage</label><input type="number" id="prixOccasionnel" class="param-input" value="10" step="1"><span class="tarif-unite">€</span><button type="button" class="tarif-save" id="btnSauvegarderParams" title="Enregistrer ce prix"><i class="fas fa-save"></i></button></div>
-          <div id="tarifComparaisonNonInscrit"></div>
-        </div>
-      </details>
+      <div class="tarif-carte">
+        <span class="tarif-carte-titre"><i class="fas fa-user-clock"></i> Tarifs non inscrits</span>
+        <label for="prixOccasionnel">Prix d'un passage</label><input type="number" id="prixOccasionnel" class="param-input" value="10" step="1"><span class="tarif-unite">€</span>
+        <button type="button" class="tarif-save" id="btnSauvegarderParams" title="Enregistrer ce prix"><i class="fas fa-check-circle"></i></button>
+      </div>
+      <div id="tarifComparaisonNonInscrit"></div>
 
-      <details class="tarif-details" id="tarifDetailsRetards">
-        <summary><i class="fas fa-clock"></i> Retards <span class="tarif-resume" id="resumeRetards"></span></summary>
-        <div class="tarif-corps">
-          <p class="tarif-explication">Un retard se compte par quart d'heure commencé (15 minutes), dans la limite de 5 quarts par ligne.</p>
-          <div class="tarif-ligne"><label for="prixQuart">Prix du quart d'heure</label><input type="number" id="prixQuart" class="param-input" value="10" step="1"><span class="tarif-unite">€</span><button type="button" class="tarif-save" id="btnSauvegarderParamsRetards" title="Enregistrer ce prix"><i class="fas fa-save"></i></button></div>
-        </div>
-      </details>
+      <div class="tarif-carte">
+        <span class="tarif-carte-titre"><i class="fas fa-clock"></i> Retards</span>
+        <label for="prixQuart">Prix du quart d'heure</label><input type="number" id="prixQuart" class="param-input" value="10" step="1"><span class="tarif-unite">€</span>
+        <button type="button" class="tarif-save" id="btnSauvegarderParamsRetards" title="Enregistrer ce prix"><i class="fas fa-check-circle"></i></button>
+      </div>
     </div>
   </div>
 
@@ -359,6 +360,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!-- Script principal -->
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>

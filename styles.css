@@ -1061,10 +1061,13 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 .tarif-ligne { display:flex; align-items:center; gap:.5rem; padding:.3rem 0; font-size:.88rem; }
 .tarif-ligne label { min-width:190px; color:#2d4a60; }
 .tarif-ligne .param-input { width:90px; margin:0; }
+.tarif-ligne .param-input.input-large { width:120px; }
+.tarif-sep { width:1px; height:1.5rem; background:#dce8f1; margin:0 .5rem; flex-shrink:0; }
 .tarif-unite { color:#8aa0b0; font-size:.8rem; }
 .tarif-ligne strong { margin-left:auto; color:#1b4a6b; }
-.tarif-save { background:#2c6e9c; color:#fff; border:none; border-radius:8px; width:1.9rem; height:1.9rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
-.tarif-save:hover { background:#1b4a6b; }
+.tarif-save { background:transparent; color:#1e7d45; border:none; border-radius:50%; width:2rem; height:2rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; font-size:1.15rem; transition:background .15s; }
+.tarif-save:hover { background:#e3f4ea; }
+.tarif-save.flash { background:#c9ecd8; }
 .seuil-ligne { display:flex; align-items:center; gap:.45rem; font-size:.85rem; color:#7a5e1c; background:#fff7ed; border:1px solid #fdeec5; border-radius:8px; padding:.5rem .65rem; margin-top:.4rem; }
 .seuil-calcul { color:#a3823c; cursor:help; }
 .pointage-suivi { font-size:.75rem; padding:.15rem .3rem; border:1px solid #c5d7e4; border-radius:8px; background:#fff; color:#2d4a60; cursor:pointer; max-width:130px; }
@@ -1072,3 +1075,13 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 .enfant-montant.paye { background:#e6f6ec; }
 .enfant-montant.paye .enfant-montant-label { color:#1f7a4a; }
 .enfant-montant.paye .enfant-total { color:#1f7a4a; }
+
+/* ===== RAFFINEMENTS 14 : tarification en pastilles (comme l'onglet Enfants) ===== */
+.tarif-services, .tarif-resultats { display:flex; flex-wrap:wrap; gap:.45rem; margin:.4rem 0; }
+.tarif-services .badge strong, .tarif-resultats .badge strong { margin:0 .1rem; }
+.tarif-carte { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem; border:1px solid #dce8f1; border-radius:10px; background:#fbfdff; padding:.5rem .8rem; margin:.45rem 0 .1rem; }
+.tarif-carte-titre { display:inline-flex; align-items:center; gap:.5rem; font-weight:600; color:#1b4a6b; font-size:.92rem; margin-right:.4rem; }
+.tarif-carte-titre i { color:#2c6e9c; }
+.tarif-carte label { color:#2d4a60; font-size:.88rem; }
+.tarif-carte .param-input { width:90px; margin:0; }
+.tarif-carte .tarif-unite { color:#8aa0b0; font-size:.8rem; margin-left:-.35rem; }
