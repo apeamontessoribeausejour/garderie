@@ -287,7 +287,7 @@
     const sign = (state.params.signatureGarderie || '').trim() || '(signature à compléter dans Accueil → Envoi des paiements)';
     return texte
       .split('{LIEN_FICHES}').join(lien)
-      .split('{LIEN_CAPTURES}').join(lien)
+      .split('{LIEN_CAPTURES}').join('[Coller ici le lien des captures du mois]')
       .split('{SIGNATURE}').join(sign);
   }
 

@@ -158,13 +158,13 @@
 
       <div class="conf-panneau" id="conf-paiements">
         <div class="donnees-section" style="margin-top:0;">
-          <h3 class="donnees-titre"><i class="fas fa-envelope"></i> Mail de paiement <i class="fas fa-info-circle info-bulle" title="Dans Suivi, vous verrez le bouton Mail qui permet l'ouverture de votre messagerie avec ce texte prérempli. Les mentions {LIEN_FICHES}, {LIEN_CAPTURES} et {SIGNATURE} sont remplacées automatiquement par les valeurs saisies ci-dessous."></i></h3>
+          <h3 class="donnees-titre"><i class="fas fa-envelope"></i> Mail de paiement <i class="fas fa-info-circle info-bulle" title="Dans Suivi, vous verrez le bouton Mail qui permet l'ouverture de votre messagerie avec ce texte prérempli. {LIEN_FICHES} et {SIGNATURE} sont remplacés automatiquement par les valeurs saisies ci-dessous. {LIEN_CAPTURES} reste un repère : collez le lien de la capture du mois avant l’envoi (il change à chaque fois)."></i></h3>
           <textarea id="messageMail" class="message-mail" spellcheck="true"></textarea>
           <div class="donnees-boutons">
             <button class="btn btn-light btn-petit" id="btnMessageMailDefaut"><i class="fas fa-rotate-left"></i> Restaurer le message d'origine</button>
           </div>
           <div class="param-item" style="margin-top:.9rem;">
-            <label for="lienDriveFiches" class="tarif-label">Lien Drive des fiches <i class="fas fa-info-circle info-bulle" title="Ce lien est inséré automatiquement à la place de {LIEN_FICHES} et {LIEN_CAPTURES} dans le message. L'année suivante, changez-le simplement ici."></i></label>
+            <label for="lienDriveFiches" class="tarif-label">Lien Drive des fiches <i class="fas fa-info-circle info-bulle" title="Ce lien est inséré automatiquement à la place de {LIEN_FICHES}, au milieu du message. Il ne change pas en cours d’année ; l'année suivante, changez-le simplement ici."></i></label>
             <input type="url" id="lienDriveFiches" class="input-field" placeholder="https://drive.google.com/...">
           </div>
           <div class="param-item" style="margin-top:.6rem;">
@@ -357,6 +357,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!-- Script principal -->
-<script src="app.js?v=35"></script>
+<script src="app.js?v=36"></script>
 </body>
 </html>
