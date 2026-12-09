@@ -341,7 +341,7 @@
         </div>
         
         <div class="enfant-montant${item.paye ? ' paye' : ''}" data-paye-toggle="${enfantId}" title="${item.paye ? 'Paiement reçu — cliquez pour annuler' : 'Cliquez ici quand le paiement est reçu : la zone passe en vert, idéale pour une capture-preuve'}">
-          <span class="enfant-montant-label">${item.paye ? '<i class="fas fa-check-circle"></i> Paiement reçu' : 'Montant à régler :'}</span>
+          <span class="enfant-montant-label">${item.paye ? '<i class="fas fa-check-circle"></i> Paiement reçu' : '<i class="fas fa-hand-pointer"></i> Montant à régler'}</span>
           <span class="enfant-total">${euro(total)}</span>
           <button class="btn-icon btn-capture" data-id="${enfantId}" title="Télécharger la capture d'écran"><i class="fas fa-camera"></i></button>
         </div>
