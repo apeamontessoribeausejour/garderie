@@ -1114,3 +1114,21 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 /* Configuration : titre de groupe dans le sous-onglet Tarifs */
 .tarif-groupe-titre { font-size: 1rem; font-weight: 600; color: #1b4a6b; margin: 1.1rem 0 .35rem; display: flex; align-items: center; gap: .45rem; }
 .tarif-groupe-titre i { color: #2c6e9c; }
+
+/* ================= RAFFINEMENTS 19 ================= */
+/* Accueil : police de valeur (gras) pour les champs chiffres des tarifs */
+.tarif-ligne .param-input,
+.tarif-carte .param-input {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #1b4a6b;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  padding: .55rem .6rem;
+  border: 1px solid #cfdde8;
+  background: #f4f9fe;
+}
+.tarif-ligne .param-input { width: 100px; }
+.tarif-ligne .param-input.input-large { width: 130px; }
+.tarif-ligne .param-input:focus,
+.tarif-carte .param-input:focus { background: white; }
