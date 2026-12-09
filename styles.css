@@ -1088,3 +1088,20 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 /* ===== RAFFINEMENTS 15 : navigation collante ===== */
 .barre-actions { position: sticky; top: 3.7rem; z-index: 55; background: white; padding: .45rem 0; border-bottom: 1px solid #eef3f8; }
 @media (max-width: 768px) { .barre-actions { position: static; border-bottom: none; } }
+
+/* ===== RAFFINEMENTS 16 : onglet Configuration, mois en attente, case Suivi effectué ===== */
+.conf-tab { background: transparent; border: none; padding: .5rem 1.1rem; border-radius: 30px; font-size: .88rem; font-weight: 500; color: #5f7484; cursor: pointer; display: flex; align-items: center; gap: .4rem; }
+.conf-tab.active { background: white; color: #1b4a6b; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.conf-panneau { display: none; }
+.conf-panneau.active { display: block; animation: fadeIn .25s ease; }
+.mois-btn.attente {
+  background: #fdeee3; /* Orange clair : attente des paiements */
+  color: #a0561e;
+  border-color: #f5dcc8;
+}
+.mois-btn.attente i { color: #a0561e; }
+.mois-btn.attente.active { background: #2c6e9c; border-color: #2c6e9c; color: white; }
+.mois-btn.attente.active i { color: white; }
+.suivi-case { display: inline-flex; align-items: center; gap: .3rem; font-size: .75rem; color: #5f7484; cursor: pointer; background: #f4f7fc; border-radius: 14px; padding: .18rem .6rem; user-select: none; }
+.suivi-case input { accent-color: #1e7d45; cursor: pointer; margin: 0; }
+.suivi-case:has(input:checked) { background: #e3f4ea; color: #1f7a4a; font-weight: 600; }

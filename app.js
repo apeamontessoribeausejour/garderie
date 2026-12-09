@@ -245,47 +245,26 @@
     MOIS_ORDER.forEach(m => { 
       const btn = document.createElement('button'); 
       const estTraite = moisTraites.includes(m);
-      btn.className = 'mois-btn' + (m === moisActif ? ' active' : '') + (estTraite ? ' traite' : ''); 
-      btn.innerHTML = MOIS_NOMS[m] + (estTraite ? ' <i class="fas fa-check"></i>' : ''); 
+      const entrees = state.facturation[m] || {};
+      const ids = Object.keys(entrees);
+      const toutPaye = ids.length > 0 && ids.every(id => entrees[id].paye);
+      const toutSuivi = ids.length > 0 && ids.every(id => entrees[id].suiviEffectue);
+      let cls = 'mois-btn' + (m === moisActif ? ' active' : '');
+      let icone = '';
+      if (toutPaye || (estTraite && !toutSuivi)) { cls += ' traite'; icone = ' <i class="fas fa-check"></i>'; }
+      else if (toutSuivi) { cls += ' attente'; icone = ' <i class="fas fa-hourglass-half"></i>'; }
+      btn.className = cls; 
+      btn.innerHTML = MOIS_NOMS[m] + icone; 
       
       btn.addEventListener('click', () => { 
         moisActif = m; 
         renderMois(); 
         renderFacturation(); 
-        majBoutonTraite(); // <-- On met à jour le bouton quand on change de mois
       }); 
       moisGrid.appendChild(btn); 
     }); 
   }
   
-     function majBoutonTraite() {
-    const btn = document.getElementById('btnMarquerTraite');
-    if (!btn) return;
-    if (moisTraites.includes(moisActif)) {
-      btn.innerHTML = '<i class="fas fa-undo"></i> Marquer comme non traité';
-      btn.className = 'btn btn-ghost';
-    } else {
-      btn.innerHTML = '<i class="fas fa-check"></i> Marquer comme traité';
-      btn.className = 'btn btn-primary';
-    }
-  }
-
-     function toggleMoisTraite() {
-    if (moisTraites.includes(moisActif)) {
-      moisTraites = moisTraites.filter(m => m !== moisActif);
-    } else {
-      moisTraites.push(moisActif);
-      // On affiche le message SEULEMENT si on vient de marquer le mois comme traité
-      showConfirm(
-        "Le mois a bien été marqué comme traité.\n\nN'oubliez pas de faire une sauvegarde de vos données au format JSON dans l'onglet Données.", 
-        { infoOnly: true, title: 'Mois clôturé', icon: 'check-circle' }
-      );
-    }
-    localStorage.setItem('garderie_mois_traites', JSON.stringify(moisTraites));
-    renderMois();
-    majBoutonTraite();
-  }
-
   // ===== MAIL GMAIL PRÉ-RÉDIGÉ (POINTAGE) =====
   // Message proposé au responsable ; la capture d'écran du suivi (JPG) est à joindre
   // manuellement : une URL de mail ne peut pas transporter de pièce jointe.
@@ -358,6 +337,7 @@
           ${badgeInscr}
           ${telPointage}
           ${mailPointage}
+          <label class="suivi-case" title="Cochez quand le mail de suivi est envoyé à cette famille"><input type="checkbox" class="check-suivi" data-id="${enfantId}"${item.suiviEffectue ? ' checked' : ''}> Suivi effectué</label>
         </div>
         
         <div class="enfant-montant${item.paye ? ' paye' : ''}" data-paye-toggle="${enfantId}" title="${item.paye ? 'Paiement reçu — cliquez pour annuler' : 'Cliquez ici quand le paiement est reçu : la zone passe en vert, idéale pour une capture-preuve'}">
@@ -567,6 +547,24 @@
       facturationContent.appendChild(group);
     });
 
+    facturationContent.querySelectorAll('.check-suivi').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const enfantId = cb.dataset.id;
+        const mois = state.facturation[moisActif][enfantId];
+        if (!mois) return;
+        mois.suiviEffectue = cb.checked;
+        save();
+        const ids = Object.keys(state.facturation[moisActif]);
+        const toutesCochees = ids.length > 0 && ids.every(id => state.facturation[moisActif][id].suiviEffectue);
+        if (toutesCochees && !moisTraites.includes(moisActif)) {
+          moisTraites.push(moisActif);
+          localStorage.setItem('garderie_mois_traites', JSON.stringify(moisTraites));
+          showConfirm("Le suivi de toutes les familles est effectué : le mois passe en orange (vous attendez les paiements).\n\nAu prochain démarrage, l'application se positionnera d'elle-même sur le mois suivant. N'oubliez pas la sauvegarde JSON dans l'onglet Données.", { infoOnly: true, title: 'Suivi effectué', icon: 'hourglass-half' });
+        }
+        renderMois();
+      });
+    });
+
     facturationContent.querySelectorAll('[data-paye-toggle]').forEach(zone => {
       zone.addEventListener('click', e => {
         if (e.target.closest('.btn-capture')) return;
@@ -574,7 +572,7 @@
         const mois = state.facturation[moisActif][enfantId];
         if (!mois) return;
         mois.paye = !mois.paye;
-        save(); renderFacturation();
+        save(); renderFacturation(); renderMois();
       });
     });
 
@@ -914,15 +912,14 @@
     }); 
   });
 
-  document.querySelectorAll('[data-soustarif]').forEach(btn => { 
-    btn.addEventListener('click', () => { 
-      const cible = btn.dataset.soustarif; 
-      document.querySelectorAll('[data-soustarif]').forEach(b => b.classList.remove('active')); 
-      btn.classList.add('active'); 
-      document.querySelectorAll('.soustarif-panneau').forEach(p => p.classList.remove('active')); 
-      const panneau = document.getElementById('soustarif-' + cible); 
-      if (panneau) panneau.classList.add('active'); 
-    }); 
+  document.querySelectorAll('.conf-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.conf-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.conf-panneau').forEach(p => p.classList.remove('active'));
+      const panneau = document.getElementById('conf-' + btn.dataset.conf);
+      if (panneau) panneau.classList.add('active');
+    });
   });
 
    document.querySelectorAll('.creneau-btn').forEach(btn => { 
@@ -991,8 +988,6 @@
     if (document.getElementById('tarifAnneeDouble')) document.getElementById('tarifAnneeDouble').textContent = equiv > 0 ? euro(anneeDouble) : '—';
     if (document.getElementById('tarifAnneeDoubleFormule')) document.getElementById('tarifAnneeDoubleFormule').textContent = equiv > 0 ? `${euro(mensualite * 2)} × ${nbMois} mois` : '—';
     
-    const resumeI = document.getElementById('resumeInscrits');
-    if (resumeI) resumeI.textContent = equiv > 0 ? `1 service : ${euro(mensualite)} · 2 services : ${euro(mensualite * 2)} par mois` : 'à compléter';
     const comparaison = document.getElementById('tarifComparaisonNonInscrit');
     if (comparaison) {
       if (equiv === 0 || mensualite === 0) comparaison.innerHTML = '<div class="info-note">Renseignez le coût annuel pour activer la comparaison.</div>';
@@ -1969,18 +1964,6 @@
   });
 
 
-    /* ============================================================
-     NAVIGATION DEPUIS L'ONGLET ACCUEIL
-     (chaque bouton renvoie vers l'onglet correspondant)
-     ============================================================ */
-  document.querySelectorAll('.accueil-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const cible = document.querySelector('.tab-btn[data-tab="' + btn.dataset.aller + '"]'); 
-      if (cible) cible.click(); 
-      window.scrollTo({ top: 0, behavior: 'smooth' }); 
-    });
-  });
-
   /* ============================================================
      GÉNÉRATION DE LA FICHE DE PRÉSENCE ET DU PDF (ONGLET 5)
      ============================================================ */
@@ -2221,12 +2204,7 @@
       showConfirm('Le message d’origine a été restauré.', { infoOnly: true, title: 'Message restauré', icon: 'check-circle' });
     });
   }
-    const btnMarquerTraite = document.getElementById('btnMarquerTraite');
-  if (btnMarquerTraite) {
-    btnMarquerTraite.addEventListener('click', toggleMoisTraite);
-  }
   renderMois();
-  majBoutonTraite();
   renderFacturation();
   renderEnfants();
   renderTarification();
