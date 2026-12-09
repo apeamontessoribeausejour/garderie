@@ -636,7 +636,7 @@ body { background: #f4f7fc; display: flex; justify-content: center; padding: 1.5
 
 /* En-tête de groupe pointage : libellé "Montant à régler" + photo */
 .enfant-montant { display: flex; align-items: center; gap: .5rem; }
-.enfant-montant-label { font-size: .8rem; font-weight: 600; color: white; background: #2c6e9c; padding: .35rem .85rem; border-radius: 20px; white-space: nowrap; display: inline-flex; align-items: center; gap: .4rem; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.enfant-montant-label { font-size: .8rem; font-weight: 600; color: white; background: #2c6e9c; padding: .35rem .85rem; border-radius: 20px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 11rem; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
 .enfant-montant:hover .enfant-montant-label { filter: brightness(1.12); }
 .enfant-montant.paye .enfant-montant-label { background: #1e7d45; }
 .enfant-group-header .btn-capture { color: #2c6e9c; font-size: 1.05rem; }
@@ -1074,7 +1074,6 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 .seuil-calcul { color:#a3823c; cursor:help; }
 .enfant-montant { cursor:pointer; border-radius:14px; padding:.15rem .6rem; transition:background .15s; }
 .enfant-montant.paye { background:#e6f6ec; }
-.enfant-montant.paye .enfant-montant-label { color:#1f7a4a; }
 .enfant-montant.paye .enfant-total { color:#1f7a4a; }
 
 /* ===== RAFFINEMENTS 14 : tarification en pastilles (comme l'onglet Enfants) ===== */
