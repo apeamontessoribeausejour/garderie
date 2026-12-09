@@ -268,7 +268,7 @@
   // ===== MAIL GMAIL PRÉ-RÉDIGÉ (POINTAGE) =====
   // Message proposé au responsable ; la capture d'écran du suivi (JPG) est à joindre
   // manuellement : une URL de mail ne peut pas transporter de pièce jointe.
-  const TEXTE_MAIL = "Cher parent.\n\nJe suis le responsable de la garderie et comme vous le savez sans doute, les fiches de présence me permettent d'assurer le suivi en garderie.\n\nVous trouverez ci-joint les dates de présence et les montants associés à régler à l'association APEAMR.\n\nPour rappel je suis bénévole et je compte vivement sur votre collaboration bienveillante afin d'éviter toute relance de ma part.\n\nEn vous remerciant chaleureusement.";
+  const TEXTE_MAIL = "Cher parent.\nJe suis le responsable de la garderie et comme vous le savez sans doute, les fiches de présence me permettent d'assurer le suivi en garderie.\nIl s'agit des montants liés soit aux garderies occasionnelles soit aux retards.\n\nVous trouverez ci-dessous les dates de présence et les montants associés à régler à l'association APEAMR.\n\nVoici le lien Drive où vous trouverez les fiches de présence photographiées comme preuve :\n{LIEN_FICHES}\n\nVoici le lien Drive vers les captures d'écran des mois concernés :\n{LIEN_CAPTURES}\n\nPour rappel je suis bénévole et je compte vivement sur votre collaboration bienveillante afin d'éviter toute relance de ma part.\nVeuillez procéder au virement en indiquant les mois concernés en garderie.\nAprès confirmation de votre paiement je serai en mesure de vous envoyer un reçu numérique.\n\nJe reste ouvert à toutes réclamations si vous constatez une erreur de ma part.\n\nEn vous remerciant chaleureusement.\n\n{SIGNATURE}";
 
   const TEXTE_RECU = "Cher parent.\n\nNous avons bien reçu votre règlement de la garderie. Vous trouverez ci-joint la capture du mois concerné (mention « Paiement reçu »).\n\nJe reste à votre disposition pour toute question.\n\nEn vous remerciant chaleureusement.";
 
@@ -282,12 +282,21 @@
     return perso || TEXTE_MAIL;
   }
 
+  function completerMessage(texte) {
+    const lien = (state.params.lienDriveFiches || '').trim() || '(lien Drive à compléter dans Accueil → Envoi des paiements)';
+    const sign = (state.params.signatureGarderie || '').trim() || '(signature à compléter dans Accueil → Envoi des paiements)';
+    return texte
+      .split('{LIEN_FICHES}').join(lien)
+      .split('{LIEN_CAPTURES}').join(lien)
+      .split('{SIGNATURE}').join(sign);
+  }
+
   function lienGmail(email, nomMois, annee, recu) {
     const sujet = recu
       ? 'Garderie APEAMR — reçu de paiement (' + nomMois + ' ' + annee + ')'
       : 'Garderie APEAMR — présences et règlement (' + nomMois + ' ' + annee + ')';
     return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(email) +
-      '&su=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(recu ? texteRecuActuel() : texteMailActuel());
+      '&su=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(completerMessage(recu ? texteRecuActuel() : texteMailActuel()));
   }
 
   function renderFacturation() {
@@ -2238,6 +2247,16 @@
       if (messageMailInput) messageMailInput.value = TEXTE_MAIL;
       showConfirm('Le message d’origine a été restauré.', { infoOnly: true, title: 'Message restauré', icon: 'check-circle' });
     });
+  }
+  const lienDriveFichesInput = document.getElementById('lienDriveFiches');
+  if (lienDriveFichesInput) {
+    lienDriveFichesInput.value = state.params.lienDriveFiches || '';
+    lienDriveFichesInput.addEventListener('input', () => { state.params.lienDriveFiches = lienDriveFichesInput.value.trim(); save(); });
+  }
+  const signatureGarderieInput = document.getElementById('signatureGarderie');
+  if (signatureGarderieInput) {
+    signatureGarderieInput.value = state.params.signatureGarderie || '';
+    signatureGarderieInput.addEventListener('input', () => { state.params.signatureGarderie = signatureGarderieInput.value.trim(); save(); });
   }
   const messageRecuInput = document.getElementById('messageRecu');
   const btnMessageRecuDefaut = document.getElementById('btnMessageRecuDefaut');
