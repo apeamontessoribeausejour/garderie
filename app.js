@@ -351,7 +351,6 @@
       const mailPointage = enfant.email
         ? `<a class="pointage-mail" target="_blank" rel="noopener" href="${lienGmail(enfant.email, nomMois, annee)}" title="Ouvrir un mail pré-rédigé dans Gmail (pensez à joindre la capture téléchargée)"><i class="fas fa-envelope"></i> Mail</a>`
         : '';
-      const selSuivi = `<select class="pointage-suivi" data-id="${enfantId}" title="Marquer où vous en êtes avec cette famille"><option value="">— Suivi —</option><option value="envoye"${item.suivi === 'envoye' ? ' selected' : ''}>Suivi envoyé</option><option value="paye"${item.suivi === 'paye' ? ' selected' : ''}>Payé</option></select>`;
       header.innerHTML = `
         <div class="enfant-info">
           <span class="enfant-name">${nomComplet(enfant)}</span>
@@ -359,7 +358,6 @@
           ${badgeInscr}
           ${telPointage}
           ${mailPointage}
-          ${selSuivi}
         </div>
         
         <div class="enfant-montant${item.paye ? ' paye' : ''}" data-paye-toggle="${enfantId}" title="${item.paye ? 'Paiement reçu — cliquez pour annuler' : 'Cliquez ici quand le paiement est reçu : la zone passe en vert, idéale pour une capture-preuve'}">
@@ -569,17 +567,6 @@
       facturationContent.appendChild(group);
     });
 
-    facturationContent.querySelectorAll('.pointage-suivi').forEach(sel => {
-      sel.addEventListener('change', () => {
-        const enfantId = sel.dataset.id;
-        const mois = state.facturation[moisActif][enfantId];
-        if (!mois) return;
-        mois.suivi = sel.value || '';
-        if (sel.value === 'paye') mois.paye = true;
-        save(); renderFacturation();
-      });
-    });
-
     facturationContent.querySelectorAll('[data-paye-toggle]').forEach(zone => {
       zone.addEventListener('click', e => {
         if (e.target.closest('.btn-capture')) return;
@@ -587,7 +574,6 @@
         const mois = state.facturation[moisActif][enfantId];
         if (!mois) return;
         mois.paye = !mois.paye;
-        if (mois.paye) mois.suivi = 'paye';
         save(); renderFacturation();
       });
     });
