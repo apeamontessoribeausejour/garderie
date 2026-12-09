@@ -6,7 +6,7 @@
 <title>Logiciel de garderie</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 <div class="app-container no-print">
@@ -19,10 +19,10 @@
 
   <div class="tabs">
     <button class="tab-btn active" data-tab="accueil"><i class="fas fa-home"></i> Accueil</button>
-    <button class="tab-btn" data-tab="facturation"><i class="fas fa-euro-sign"></i> Pointage</button>
-    <button class="tab-btn" data-tab="enfants"><i class="fas fa-users"></i> Enfants</button>
     <button class="tab-btn" data-tab="tarification"><i class="fas fa-calculator"></i> Tarification</button>
+    <button class="tab-btn" data-tab="enfants"><i class="fas fa-users"></i> Enfants</button>
     <button class="tab-btn" data-tab="impression"><i class="fas fa-print"></i> Impression</button>
+    <button class="tab-btn" data-tab="facturation"><i class="fas fa-clipboard-check"></i> Suivi</button>
     <button class="tab-btn" data-tab="parametres"><i class="fas fa-database"></i> Données</button>
   </div>
 
@@ -33,7 +33,7 @@
       <div class="accueil-grid">
         <button class="accueil-btn" data-aller="facturation">
           <span class="accueil-tete"><i class="fas fa-euro-sign"></i>
-          <span class="accueil-btn-titre">Faire le pointage ?</span></span>
+          <span class="accueil-btn-titre">Faire le suivi ?</span></span>
           <span class="accueil-btn-desc">Relever les garderies occasionnelles et les retards du mois</span>
         </button>
         <button class="accueil-btn" data-aller="enfants">
@@ -89,6 +89,7 @@
             <i class="fas fa-users" style="color:#2c6e9c;"></i> Enfants
           </h2>
           <button class="btn btn-primary" id="btnAjouterEnfant" style="padding:.4rem .8rem; font-size:.82rem;"><i class="fas fa-plus"></i> Ajouter</button>
+          <button class="btn btn-ghost" id="btnImportCSV" style="padding:.4rem .8rem; font-size:.82rem;"><i class="fas fa-file-import"></i> Importer la liste</button>
           <span id="hintSelection" class="hint-selection"><i class="fas fa-hand-pointer"></i> Sélectionnez au moins un enfant pour Modifier ou Supprimer.</span>
           <button class="btn btn-ghost" id="btnModifierSelection" style="display:none; padding:0.4rem 0.8rem; font-size:0.82rem;"><i class="fas fa-pen"></i> Modifier</button>
           <button class="btn btn-danger" id="btnSupprimerSelection" style="display:none; padding:0.4rem 0.8rem; font-size:0.82rem;"><i class="fas fa-trash-alt"></i> Supprimer</button>
@@ -147,50 +148,43 @@
     <div class="card">
       <h2 style="font-size:1.3rem; font-weight:600; color:#1a2e3f; margin-bottom:.4rem;"><i class="fas fa-calculator" style="color:#2c6e9c;"></i> Coût de la garderie</h2>
       
-      <div class="sous-tabs-tarif">
-        <button class="sous-tab-tarif active" data-soustarif="inscrits"><i class="fas fa-user-check"></i> Tarifs inscrits</button>
-        <button class="sous-tab-tarif" data-soustarif="non_inscrits"><i class="fas fa-user-clock"></i> Tarifs non inscrits</button>
-        <button class="sous-tab-tarif" data-soustarif="retards"><i class="fas fa-clock"></i> Retards</button>
-      </div>
+      <p class="tarif-intro">Trois réglages en menus dépliants : cliquez sur un titre pour l'ouvrir, recliquez pour le refermer.</p>
 
-      <div id="soustarif-inscrits" class="soustarif-panneau active">
-        <div class="tarif-section-title"><i class="fas fa-sliders-h"></i> Paramètres du calcul</div>
-        <div class="tarif-form-court">
-          <div class="param-item"><label>Coût annuel (€)</label><input type="number" id="tarifCoutAnnuel" class="param-input" value="6500" step="50"></div>
-          <div class="param-item"><label>Nombre de mois</label><input type="number" id="tarifNbMois" class="param-input" value="11" step="1"></div>
+      <details class="tarif-details" id="tarifDetailsInscrits">
+        <summary><i class="fas fa-user-check"></i> Tarifs inscrits <span class="tarif-resume" id="resumeInscrits"></span></summary>
+        <div class="tarif-corps">
+          <p class="tarif-explication">Le coût annuel de la garderie est divisé en mensualités et partagé entre toutes les inscriptions : chaque service demandé compte pour une part.</p>
+          <div class="tarif-ligne"><label for="tarifCoutAnnuel">Coût annuel de la garderie</label><input type="number" id="tarifCoutAnnuel" class="param-input" value="6500" step="50"><span class="tarif-unite">€ / an</span></div>
+          <div class="tarif-ligne"><label for="tarifNbMois">Nombre de mois de garderie</label><input type="number" id="tarifNbMois" class="param-input" value="11" step="1"><span class="tarif-unite">mois</span></div>
+          <div class="tarif-ligne"><span>Services matin demandés</span><strong id="tarifSrvMatin">0</strong></div>
+          <div class="tarif-ligne"><span>Services soir demandés</span><strong id="tarifSrvSoir">0</strong></div>
+          <div class="tarif-ligne"><span>Total des services</span><strong id="tarifEquiv">0</strong></div>
+          <div class="tarif-ligne"><span>Mensualité pour 1 service</span><strong id="tarifMenSimple">—</strong></div>
+          <div class="tarif-ligne"><span>Mensualité pour 2 services</span><strong id="tarifMenDouble">—</strong></div>
+          <div class="tarif-ligne"><span>Total annuel pour 1 service</span><strong id="tarifAnneeSimple">—</strong></div>
+          <div class="tarif-ligne"><span>Total annuel pour 2 services</span><strong id="tarifAnneeDouble">—</strong></div>
+          <span id="tarifFormule" style="display:none"></span>
+          <span id="tarifAnneeSimpleFormule" style="display:none"></span>
+          <span id="tarifAnneeDoubleFormule" style="display:none"></span>
         </div>
-        <div class="tarif-grid">
-          <div class="tarif-card"><div class="tarif-label">Services matin</div><div class="tarif-value" id="tarifSrvMatin">0</div></div>
-          <div class="tarif-card"><div class="tarif-label">Services soir</div><div class="tarif-value" id="tarifSrvSoir">0</div></div>
-          <div class="tarif-card"><div class="tarif-label">Total services</div><div class="tarif-value" id="tarifEquiv">0</div></div>
-        </div>
-        <div class="tarif-grid">
-          <div class="tarif-card accent"><div class="tarif-label">1 service/mois</div><div class="tarif-value" id="tarifMenSimple">—</div></div>
-          <div class="tarif-card accent"><div class="tarif-label">2 services/mois</div><div class="tarif-value" id="tarifMenDouble">—</div></div>
-        </div>
-        <div class="tarif-grid">
-          <div class="tarif-card"><div class="tarif-label">1 service/an</div><div class="tarif-value" id="tarifAnneeSimple">—</div></div>
-          <div class="tarif-card"><div class="tarif-label">2 services/an</div><div class="tarif-value" id="tarifAnneeDouble">—</div></div>
-        </div>
-        <span id="tarifFormule" style="display:none"></span>
-        <span id="tarifAnneeSimpleFormule" style="display:none"></span>
-        <span id="tarifAnneeDoubleFormule" style="display:none"></span>
-      </div>
+      </details>
 
-      <div id="soustarif-non_inscrits" class="soustarif-panneau">
-        <div class="tarif-form-court">
-          <div class="param-item"><label>Prix garderie occasionnelle (€)</label><input type="number" id="prixOccasionnel" class="param-input" value="10" step="1"></div>
+      <details class="tarif-details" id="tarifDetailsNonInscrits">
+        <summary><i class="fas fa-user-clock"></i> Tarifs non inscrits <span class="tarif-resume" id="resumeNonInscrits"></span></summary>
+        <div class="tarif-corps">
+          <p class="tarif-explication">Le prix d'une garderie occasionnelle : payé à chaque passage, sans engagement.</p>
+          <div class="tarif-ligne"><label for="prixOccasionnel">Prix d'un passage</label><input type="number" id="prixOccasionnel" class="param-input" value="10" step="1"><span class="tarif-unite">€</span><button type="button" class="tarif-save" id="btnSauvegarderParams" title="Enregistrer ce prix"><i class="fas fa-save"></i></button></div>
+          <div id="tarifComparaisonNonInscrit"></div>
         </div>
-        <div class="tarif-form-actions"><button class="btn btn-primary" id="btnSauvegarderParams"><i class="fas fa-save"></i> Mise à jour des tarifs</button></div>
-        <div class="comparaison-box" id="tarifComparaisonNonInscrit"></div>
-      </div>
+      </details>
 
-      <div id="soustarif-retards" class="soustarif-panneau">
-        <div class="tarif-form-court">
-          <div class="param-item"><label>Prix du quart d'heure (€)</label><input type="number" id="prixQuart" class="param-input" value="10" step="1"></div>
+      <details class="tarif-details" id="tarifDetailsRetards">
+        <summary><i class="fas fa-clock"></i> Retards <span class="tarif-resume" id="resumeRetards"></span></summary>
+        <div class="tarif-corps">
+          <p class="tarif-explication">Un retard se compte par quart d'heure commencé (15 minutes), dans la limite de 5 quarts par ligne.</p>
+          <div class="tarif-ligne"><label for="prixQuart">Prix du quart d'heure</label><input type="number" id="prixQuart" class="param-input" value="10" step="1"><span class="tarif-unite">€</span><button type="button" class="tarif-save" id="btnSauvegarderParamsRetards" title="Enregistrer ce prix"><i class="fas fa-save"></i></button></div>
         </div>
-        <div class="tarif-form-actions"><button class="btn btn-primary" id="btnSauvegarderParamsRetards"><i class="fas fa-save"></i> Mise à jour des tarifs</button></div>
-      </div>
+      </details>
     </div>
   </div>
 
@@ -217,16 +211,8 @@
       <h2 style="font-size:1.3rem; font-weight:600; color:#1a2e3f; margin-bottom:1.5rem;"><i class="fas fa-database" style="color:#2c6e9c;"></i> Données</h2>
 
       <div class="donnees-section">
-        <h3 class="donnees-titre"><i class="fas fa-users"></i> Gestion de la liste des élèves</h3>
-        <p class="donnees-hint">À utiliser une fois par an avec la liste fournie par l'école.</p>
-        <div class="donnees-boutons">
-          <button class="btn btn-ghost" id="btnImportCSV"><i class="fas fa-file-import"></i> Importer la liste au format CSV</button>
-        </div>
-      </div>
-
-      <div class="donnees-section">
         <h3 class="donnees-titre"><i class="fas fa-envelope"></i> Paramétrer l'envoi des mails aux parents</h3>
-        <p class="donnees-hint">Ce message est proposé dans l'onglet Pointage, à côté du téléphone de chaque enfant (bouton « Mail »). Le destinataire, le sujet et ce texte sont pré-remplis dans Gmail ; le mail reste modifiable avant l'envoi. La capture d'écran du pointage est à joindre manuellement.</p>
+        <p class="donnees-hint">Ce message est proposé dans l'onglet Suivi, à côté du téléphone de chaque enfant (bouton « Mail »). Le destinataire, le sujet et ce texte sont pré-remplis dans Gmail ; le mail reste modifiable avant l'envoi. La capture d'écran du suivi est à joindre manuellement.</p>
         <textarea id="messageMail" class="message-mail" spellcheck="true"></textarea>
         <div class="donnees-boutons">
           <button class="btn btn-light btn-petit" id="btnMessageMailDefaut"><i class="fas fa-rotate-left"></i> Restaurer le message d'origine</button>
@@ -373,6 +359,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!-- Script principal -->
-<script src="app.js?v=25"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>

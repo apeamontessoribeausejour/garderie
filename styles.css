@@ -1035,9 +1035,9 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 
 /* ===== RAFFINEMENTS 11 : pointage — téléphone + mail Gmail pré-rédigé ===== */
 /* Téléphone cliquable dans l'en-tête de groupe du pointage */
-.pointage-tel { display:inline-flex; align-items:center; gap:.3rem; font-size:.75rem; color:#2c6e9c; text-decoration:none; font-weight:600; }
+.pointage-tel { display:inline-flex; align-items:center; gap:.3rem; font-size:.75rem; color:#fff; background:#2c6e9c; border-radius:14px; padding:.18rem .6rem; text-decoration:none; font-weight:600; }
 .pointage-tel i { font-size:.68rem; }
-.pointage-tel:hover { text-decoration:underline; }
+.pointage-tel:hover { background:#1b4a6b; }
 /* Bouton mail (Gmail pré-rédigé) à côté du téléphone */
 .pointage-mail { display:inline-flex; align-items:center; gap:.3rem; font-size:.75rem; color:#fff; background:#2c6e9c; border-radius:14px; padding:.18rem .6rem; text-decoration:none; font-weight:600; }
 .pointage-mail i { font-size:.68rem; }
@@ -1046,3 +1046,29 @@ details.drive-avance .drive-config { padding: .2rem .8rem .8rem .8rem; margin-to
 /* ===== RAFFINEMENTS 12 : message de mail aux parents paramétrable (onglet Données) ===== */
 .message-mail { width:100%; min-height:180px; font-family:inherit; font-size:.88rem; line-height:1.55; color:#1a2e3f; background:#fff; border:1px solid #c5d7e4; border-radius:8px; padding:.6rem .7rem; resize:vertical; box-sizing:border-box; }
 .message-mail:focus { outline:none; border-color:#2c6e9c; box-shadow:0 0 0 2px rgba(44,110,156,.15); }
+
+/* ===== RAFFINEMENTS 13 : tarification compacte + suivi des paiements ===== */
+.tarif-intro { font-size:.8rem; color:#5a7184; margin:0 0 .6rem; }
+.tarif-details { border:1px solid #dce8f1; border-radius:10px; margin:.45rem 0; background:#fbfdff; }
+.tarif-details summary { display:flex; align-items:center; gap:.5rem; cursor:pointer; padding:.55rem .8rem; font-weight:600; color:#1b4a6b; font-size:.92rem; list-style:none; }
+.tarif-details summary::-webkit-details-marker { display:none; }
+.tarif-details summary::after { content:'\25B8'; margin-left:auto; color:#8aa0b0; }
+.tarif-details[open] summary::after { content:'\25BE'; }
+.tarif-details[open] summary { border-bottom:1px solid #e8eef4; }
+.tarif-resume { font-size:.75rem; font-weight:500; color:#2c6e9c; background:#eef5fa; border-radius:12px; padding:.12rem .55rem; margin-left:.3rem; }
+.tarif-corps { padding:.6rem .8rem .8rem; }
+.tarif-explication { font-size:.8rem; color:#5a7184; margin:0 0 .55rem; line-height:1.5; }
+.tarif-ligne { display:flex; align-items:center; gap:.5rem; padding:.3rem 0; font-size:.88rem; }
+.tarif-ligne label { min-width:190px; color:#2d4a60; }
+.tarif-ligne .param-input { width:90px; margin:0; }
+.tarif-unite { color:#8aa0b0; font-size:.8rem; }
+.tarif-ligne strong { margin-left:auto; color:#1b4a6b; }
+.tarif-save { background:#2c6e9c; color:#fff; border:none; border-radius:8px; width:1.9rem; height:1.9rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+.tarif-save:hover { background:#1b4a6b; }
+.seuil-ligne { display:flex; align-items:center; gap:.45rem; font-size:.85rem; color:#7a5e1c; background:#fff7ed; border:1px solid #fdeec5; border-radius:8px; padding:.5rem .65rem; margin-top:.4rem; }
+.seuil-calcul { color:#a3823c; cursor:help; }
+.pointage-suivi { font-size:.75rem; padding:.15rem .3rem; border:1px solid #c5d7e4; border-radius:8px; background:#fff; color:#2d4a60; cursor:pointer; max-width:130px; }
+.enfant-montant { cursor:pointer; border-radius:14px; padding:.15rem .6rem; transition:background .15s; }
+.enfant-montant.paye { background:#e6f6ec; }
+.enfant-montant.paye .enfant-montant-label { color:#1f7a4a; }
+.enfant-montant.paye .enfant-total { color:#1f7a4a; }

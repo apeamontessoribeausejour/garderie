@@ -1,5 +1,5 @@
 /* ============================================================
-   Pointage des garderies occasionnelles et des retards
+   Suivi des garderies occasionnelles et des retards
    Logique applicative
    ============================================================ */
 
@@ -287,7 +287,7 @@
   }
 
   // ===== MAIL GMAIL PRÉ-RÉDIGÉ (POINTAGE) =====
-  // Message proposé au responsable ; la capture d'écran du pointage (JPG) est à joindre
+  // Message proposé au responsable ; la capture d'écran du suivi (JPG) est à joindre
   // manuellement : une URL de mail ne peut pas transporter de pièce jointe.
   const TEXTE_MAIL = "Cher parent, bonjour.\n\nJe suis le responsable de la garderie.\n\nComme vous le savez sans doute, les fiches de présence me permettent d'assurer le suivi en garderie.\nVous trouverez ci-joint les dates de présence et les montants associés à régler à l'association APEAMR.\nJ'espère que le règlement ne nécessitera pas de relance de ma part.\n\nPour rappel je suis bénévole et je compte vivement sur votre collaboration bienveillante afin d'éviter toute relance de ma part.\n\nEn vous remerciant chaleureusement.";
 
@@ -346,11 +346,12 @@
       }
       
       const telPointage = enfant.contact
-        ? `<a class="pointage-tel" href="tel:${chiffresTel(enfant.contact)}" title="Appeler le responsable légal"><i class="fas fa-phone-alt"></i> ${formaterTel(enfant.contact)}</a>`
+        ? `<a class="pointage-tel" href="tel:${chiffresTel(enfant.contact)}" title="Appeler le responsable légal au ${formaterTel(enfant.contact)}"><i class="fas fa-phone-alt"></i> Tel</a>`
         : '';
       const mailPointage = enfant.email
         ? `<a class="pointage-mail" target="_blank" rel="noopener" href="${lienGmail(enfant.email, nomMois, annee)}" title="Ouvrir un mail pré-rédigé dans Gmail (pensez à joindre la capture téléchargée)"><i class="fas fa-envelope"></i> Mail</a>`
         : '';
+      const selSuivi = `<select class="pointage-suivi" data-id="${enfantId}" title="Marquer où vous en êtes avec cette famille"><option value="">— Suivi —</option><option value="envoye"${item.suivi === 'envoye' ? ' selected' : ''}>Suivi envoyé</option><option value="paye"${item.suivi === 'paye' ? ' selected' : ''}>Payé</option></select>`;
       header.innerHTML = `
         <div class="enfant-info">
           <span class="enfant-name">${nomComplet(enfant)}</span>
@@ -358,10 +359,11 @@
           ${badgeInscr}
           ${telPointage}
           ${mailPointage}
+          ${selSuivi}
         </div>
         
-        <div class="enfant-montant">
-          <span class="enfant-montant-label">Montant à régler :</span>
+        <div class="enfant-montant${item.paye ? ' paye' : ''}" data-paye-toggle="${enfantId}" title="${item.paye ? 'Paiement reçu — cliquez pour annuler' : 'Cliquez ici quand le paiement est reçu : la zone passe en vert, idéale pour une capture-preuve'}">
+          <span class="enfant-montant-label">${item.paye ? '<i class="fas fa-check-circle"></i> Paiement reçu' : 'Montant à régler :'}</span>
           <span class="enfant-total">${euro(total)}</span>
           <button class="btn-icon btn-capture" data-id="${enfantId}" title="Télécharger la capture d'écran"><i class="fas fa-camera"></i></button>
         </div>
@@ -555,7 +557,7 @@
       btnRemoveEnfant.style.fontSize = '.85rem';
       btnRemoveEnfant.innerHTML = '<i class="fas fa-user-minus"></i> Retirer du mois';
       btnRemoveEnfant.addEventListener('click', async () => {
-        const ok = await showConfirm('Retirer ' + nomComplet(enfant) + ' du pointage de ' + MOIS_NOMS[moisActif] + ' ' + annee + ' ?');
+        const ok = await showConfirm('Retirer ' + nomComplet(enfant) + ' du suivi de ' + MOIS_NOMS[moisActif] + ' ' + annee + ' ?');
         if (!ok) return;
         delete state.facturation[moisActif][enfantId];
         save(); renderFacturation();
@@ -567,11 +569,26 @@
       facturationContent.appendChild(group);
     });
 
-    facturationContent.querySelectorAll('.check-paye').forEach(cb => {
-      cb.addEventListener('change', e => {
-        const enfantId = e.target.dataset.enfant;
-        state.facturation[moisActif][enfantId].paye = e.target.checked;
-        save(); majTotaux();
+    facturationContent.querySelectorAll('.pointage-suivi').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const enfantId = sel.dataset.id;
+        const mois = state.facturation[moisActif][enfantId];
+        if (!mois) return;
+        mois.suivi = sel.value || '';
+        if (sel.value === 'paye') mois.paye = true;
+        save(); renderFacturation();
+      });
+    });
+
+    facturationContent.querySelectorAll('[data-paye-toggle]').forEach(zone => {
+      zone.addEventListener('click', e => {
+        if (e.target.closest('.btn-capture')) return;
+        const enfantId = zone.dataset.payeToggle;
+        const mois = state.facturation[moisActif][enfantId];
+        if (!mois) return;
+        mois.paye = !mois.paye;
+        if (mois.paye) mois.suivi = 'paye';
+        save(); renderFacturation();
       });
     });
 
@@ -585,7 +602,7 @@
         const icon = e.currentTarget.querySelector('i');
         icon.className = 'fas fa-spinner fa-spin';
 
-        const nomFichier = `Pointage_${enfant.nom}_${enfant.prenom}_${MOIS_NOMS[moisActif]}_${getAnneeMois(moisActif)}.jpg`;
+        const nomFichier = `Suivi_${enfant.nom}_${enfant.prenom}_${MOIS_NOMS[moisActif]}_${getAnneeMois(moisActif)}.jpg`;
         
         const canvas = await html2canvas(group, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
         
@@ -988,6 +1005,13 @@
     if (document.getElementById('tarifAnneeDouble')) document.getElementById('tarifAnneeDouble').textContent = equiv > 0 ? euro(anneeDouble) : '—';
     if (document.getElementById('tarifAnneeDoubleFormule')) document.getElementById('tarifAnneeDoubleFormule').textContent = equiv > 0 ? `${euro(mensualite * 2)} × ${nbMois} mois` : '—';
     
+    const resumeI = document.getElementById('resumeInscrits');
+    if (resumeI) resumeI.textContent = equiv > 0 ? `1 service : ${euro(mensualite)} · 2 services : ${euro(mensualite * 2)} par mois` : 'à compléter';
+    const resumeN = document.getElementById('resumeNonInscrits');
+    if (resumeN) resumeN.textContent = euro(state.params.prixOccasionnel || 0) + ' le passage';
+    const resumeR = document.getElementById('resumeRetards');
+    if (resumeR) resumeR.textContent = euro(state.params.prixQuart || 0) + ' le quart d’heure';
+
     const comparaison = document.getElementById('tarifComparaisonNonInscrit');
     if (comparaison) {
       if (equiv === 0 || mensualite === 0) comparaison.innerHTML = '<div class="info-note">Renseignez le coût annuel pour activer la comparaison.</div>';
@@ -997,7 +1021,7 @@
         else {
           const seuilSimple = mensualite / prixOcc; 
           const seuilArrondi = Math.ceil(seuilSimple);
-          comparaison.innerHTML = `<h4><i class="fas fa-balance-scale"></i> Seuil de bascule</h4><div class="comparaison-line"><span>Mensualité d'un service</span><strong>${euro(mensualite)}</strong></div><div class="comparaison-line"><span>Prix d'un passage occasionnel</span><strong>${euro(prixOcc)}</strong></div><div class="comparaison-line" style="border-top:1px solid #fdeec5; margin-top:.5rem; padding-top:.5rem;"><span>À partir de combien de passages/mois l'inscription est plus avantageuse</span><strong>${seuilArrondi} passage${seuilArrondi > 1 ? 's' : ''}</strong></div><div class="comparaison-line" style="font-size:.82rem; color:#8a6314;"><span><i class="fas fa-info-circle"></i> Calcul : ${euro(mensualite)} ÷ ${euro(prixOcc)} = ${seuilSimple.toFixed(2)}</span></div>`;
+          comparaison.innerHTML = `<div class="seuil-ligne"><i class="fas fa-balance-scale"></i> <span>À partir de <strong>${seuilArrondi} passage${seuilArrondi > 1 ? 's' : ''}</strong> par mois, l'inscription devient plus avantageuse.</span><span class="seuil-calcul" title="Calcul : mensualité ${euro(mensualite)} ÷ prix d'un passage ${euro(prixOcc)} = ${seuilSimple.toFixed(2)}"><i class="fas fa-info-circle"></i></span></div>`;
         }
       }
     }
@@ -1016,8 +1040,9 @@
       prixOccasionnelInput.value = state.params.prixOccasionnel; 
       save(); renderFacturation(); renderTarification(); 
       const btn = document.getElementById('btnSauvegarderParams'); 
-      btn.innerHTML = '<i class="fas fa-check-circle"></i> Enregistré !'; 
-      setTimeout(() => { btn.innerHTML = '<i class="fas fa-save"></i> Mise à jour des tarifs'; }, 1500); 
+      btn.innerHTML = '<i class="fas fa-check"></i>'; 
+      btn.title = 'Enregistré !';
+      setTimeout(() => { btn.innerHTML = '<i class="fas fa-save"></i>'; btn.title = 'Enregistrer ce prix'; }, 1500);
     }); 
   }
   
@@ -1028,8 +1053,9 @@
       prixQuartInput.value = state.params.prixQuart; 
       save(); renderFacturation(); renderTarification(); 
       const btn = document.getElementById('btnSauvegarderParamsRetards'); 
-      btn.innerHTML = '<i class="fas fa-check-circle"></i> Enregistré !'; 
-      setTimeout(() => { btn.innerHTML = '<i class="fas fa-save"></i> Mise à jour des tarifs'; }, 1500); 
+      btn.innerHTML = '<i class="fas fa-check"></i>'; 
+      btn.title = 'Enregistré !';
+      setTimeout(() => { btn.innerHTML = '<i class="fas fa-save"></i>'; btn.title = 'Enregistrer ce prix'; }, 1500);
     }); 
   }
 
