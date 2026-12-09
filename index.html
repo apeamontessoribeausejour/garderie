@@ -158,7 +158,7 @@
 
       <div class="conf-panneau" id="conf-paiements">
         <div class="donnees-section" style="margin-top:0;">
-          <h3 class="donnees-titre"><i class="fas fa-envelope"></i> Mail de paiement <i class="fas fa-info-circle info-bulle" title="Dans Suivi, vous verrez le bouton Mail qui permet l'ouverture de votre messagerie avec ce texte prérempli. {LIEN_FICHES} et {SIGNATURE} sont remplacés automatiquement par les valeurs saisies ci-dessous. {LIEN_CAPTURES} reste un repère : collez le lien de la capture du mois avant l’envoi (il change à chaque fois)."></i></h3>
+          <h3 class="donnees-titre"><i class="fas fa-envelope"></i> Mail de paiement <i class="fas fa-info-circle info-bulle" title="Dans Suivi, vous verrez le bouton Mail qui permet l'ouverture de votre messagerie avec ce texte prérempli. {LIEN_FICHES} et {SIGNATURE} sont remplacés automatiquement par les valeurs saisies ci-dessous. La ligne des captures contient déjà une consigne : collez le lien adapté à la famille avant l’envoi."></i></h3>
           <textarea id="messageMail" class="message-mail" spellcheck="true"></textarea>
           <div class="donnees-boutons">
             <button class="btn btn-light btn-petit" id="btnMessageMailDefaut"><i class="fas fa-rotate-left"></i> Restaurer le message d'origine</button>
@@ -218,23 +218,9 @@
       </div>
 
       <div class="donnees-section">
-        <h3 class="donnees-titre"><i class="fas fa-shield-alt"></i> Choisissez votre type de sauvegarde</h3>
-        <p class="donnees-hint">Deux façons de protéger vos données : la <strong>sauvegarde locale</strong> télécharge un fichier sur votre appareil, la <strong>sauvegarde en ligne</strong> envoie vos données sur le Drive de l'association.</p>
-        <div class="sauv-tabs">
-          <button type="button" class="sauv-tab" id="tabSauvLocale" data-sauv="locale"><i class="fas fa-laptop"></i> Sauvegarde locale</button>
-          <button type="button" class="sauv-tab" id="tabSauvEnLigne" data-sauv="ligne"><i class="fas fa-cloud"></i> Sauvegarde en ligne</button>
-        </div>
-
-        <div id="panneauSauvLocale" class="sauv-panneau">
-          <p class="donnees-hint"><strong>N'oubliez pas de le télécharger ensuite sur le Drive</strong> de l'association.</p>
-          <div class="donnees-boutons">
-            <button class="btn btn-primary" id="btnExportJSON"><i class="fas fa-file-export"></i> Exporter la sauvegarde (JSON)</button>
-            <button class="btn btn-light" id="btnImportJSON"><i class="fas fa-file-import"></i> Importer une sauvegarde (JSON)</button>
-            <input type="file" id="inputJSON" accept=".json,application/json" style="display:none;">
-          </div>
-        </div>
-
-        <div id="panneauSauvEnLigne" class="sauv-panneau" style="display:none;">
+        <h3 class="donnees-titre"><i class="fas fa-cloud"></i> Sauvegarde principale :</h3>
+        <p class="donnees-hint">Il s'agit de la <strong>sauvegarde en ligne</strong> qui envoie vos données sur le Drive de l'association.</p>
+        <div id="panneauSauvEnLigne" class="sauv-panneau">
           <p id="driveEtat" class="sauvegarde-etat"></p>
           <div id="blocEnLigne" style="display:none;">
             <div class="donnees-boutons">
@@ -269,7 +255,16 @@
             </div>
           </details>
         </div>
-      </div>
+
+        <h3 class="donnees-titre" style="margin-top:1.4rem;"><i class="fas fa-shield-alt"></i> Sauvegarde de secours :</h3>
+        <p class="donnees-hint">Il s'agit d'une <strong>sauvegarde locale</strong> qui envoie vos données sur votre périphérique. N'oubliez pas de transférer cette sauvegarde sur le Drive.</p>
+        <div id="panneauSauvLocale" class="sauv-panneau">
+          <div class="donnees-boutons">
+            <button class="btn btn-primary" id="btnExportJSON"><i class="fas fa-file-export"></i> Exporter la sauvegarde (JSON)</button>
+            <button class="btn btn-light" id="btnImportJSON"><i class="fas fa-file-import"></i> Importer une sauvegarde (JSON)</button>
+            <input type="file" id="inputJSON" accept=".json,application/json" style="display:none;">
+          </div>
+        </div>
     </div>
   </div>
 
@@ -357,6 +352,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!-- Script principal -->
-<script src="app.js?v=36"></script>
+<script src="app.js?v=37"></script>
 </body>
 </html>
